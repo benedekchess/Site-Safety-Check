@@ -9,13 +9,13 @@ All pages are served over `http://` on `localhost`, so `httpsMissing` (+2) appli
 | `s01-clean.html` | `http://localhost:8080/s01-clean.html` | 2 — Slightly suspicious | 2 | httpsMissing | — |
 | `s02-clean-links.html` | `http://localhost:8080/s02-clean-links.html` | 2 — Slightly suspicious | 2 | httpsMissing | — |
 | `s03-pressure.html` | `http://localhost:8080/s03-pressure.html` | 3 — Suspicious | 4 | httpsMissing, pressure | — |
-| `s04-countdown.html` | `http://localhost:8080/s04-countdown.html` | 3 — Suspicious | 5 | httpsMissing, countdown | — |
+| `s04-countdown.html` | `http://localhost:8080/s04-countdown.html` | 4 — Very suspicious | 7 | httpsMissing, countdown, pressure | — |
 | `s05-discount.html` | `http://localhost:8080/s05-discount.html` | 3 — Suspicious | 5 | httpsMissing, largeDiscount | — |
 | `s06-missing.html` | `http://localhost:8080/s06-missing.html` | 2 — Slightly suspicious | 3 | httpsMissing, missingPolicies | — |
 | `s07-fake-redirect.html` | `http://localhost:8080/s07-fake-redirect.html` | 4 — Very suspicious | 6 | httpsMissing, fakeRedirect | — |
 | `s08-countdown-pressure.html` | `http://localhost:8080/s08-countdown-pressure.html` | 4 — Very suspicious | 7 | httpsMissing, countdown, pressure | — |
 | `s09-discount-pressure.html` | `http://localhost:8080/s09-discount-pressure.html` | 4 — Very suspicious | 7 | httpsMissing, pressure, largeDiscount | — |
-| `s10-fake-redirect-countdown.html` | `http://localhost:8080/s10-fake-redirect-countdown.html` | 5 — Very suspicious, known dangerous | 9 | httpsMissing, countdown, fakeRedirect | — |
+| `s10-fake-redirect-countdown.html` | `http://localhost:8080/s10-fake-redirect-countdown.html` | 5 — Very suspicious, known dangerous | 11 | httpsMissing, countdown, fakeRedirect, pressure | — |
 | `s11-pressure-missing.html` | `http://localhost:8080/s11-pressure-missing.html` | 3 — Suspicious | 5 | httpsMissing, pressure, missingPolicies | — |
 | `s12-discount-missing.html` | `http://localhost:8080/s12-discount-missing.html` | 4 — Very suspicious | 6 | httpsMissing, missingPolicies, largeDiscount | — |
 | `s13-fake-redirect-pressure.html` | `http://localhost:8080/s13-fake-redirect-pressure.html` | 5 — Very suspicious, known dangerous | 8 | httpsMissing, fakeRedirect, pressure | — |
@@ -23,7 +23,7 @@ All pages are served over `http://` on `localhost`, so `httpsMissing` (+2) appli
 | `s15-product-bad-reviews.html` | `http://localhost:8080/s15-product-bad-reviews.html` | 3 — Suspicious | 4 | httpsMissing, reviewWarning | product; Low trust; 2 one-star / 0 two-star; warning |
 | `s16-pressure-countdown-missing.html` | `http://localhost:8080/s16-pressure-countdown-missing.html` | 5 — Very suspicious, known dangerous | 8 | httpsMissing, countdown, pressure, missingPolicies | — |
 | `s17-clean-external.html` | `http://localhost:8080/s17-clean-external.html` | 2 — Slightly suspicious | 2 | httpsMissing | — |
-| `s18-discount-countdown.html` | `http://localhost:8080/s18-discount-countdown.html` | 5 — Very suspicious, known dangerous | 8 | httpsMissing, countdown, largeDiscount | — |
+| `s18-discount-countdown.html` | `http://localhost:8080/s18-discount-countdown.html` | 5 — Very suspicious, known dangerous | 10 | httpsMissing, countdown, pressure, largeDiscount | — |
 | `s19-fake-redirect-missing.html` | `http://localhost:8080/s19-fake-redirect-missing.html` | 4 — Very suspicious | 7 | httpsMissing, fakeRedirect, missingPolicies | — |
 | `s20-pressure-discount-missing.html` | `http://localhost:8080/s20-pressure-discount-missing.html` | 5 — Very suspicious, known dangerous | 8 | httpsMissing, pressure, missingPolicies, largeDiscount | — |
 
@@ -31,8 +31,8 @@ All pages are served over `http://` on `localhost`, so `httpsMissing` (+2) appli
 
 - Rating 1: 0
 - Rating 2: 4
-- Rating 3: 5
-- Rating 4: 5
+- Rating 3: 4
+- Rating 4: 6
 - Rating 5: 6
 
 ## Key cases

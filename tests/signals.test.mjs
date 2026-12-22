@@ -69,10 +69,17 @@ test('signals.detectObstructiveScript', (t) => {
   assert.strictEqual(signals.detectObstructiveScript(null), false);
 });
 
-test('signals.detectPressureTactics', (t) => {
+ test('signals.detectPressureTactics', (t) => {
   assert.strictEqual(signals.detectPressureTactics('Act now! Your account will be suspended within 24 hours.'), true);
   assert.strictEqual(signals.detectPressureTactics('Urgent: immediate action required.'), true);
   assert.strictEqual(signals.detectPressureTactics('Great product, fast shipping.'), false);
+  assert.strictEqual(signals.detectPressureTactics('Urgent care clinic open late.'), false);
+  assert.strictEqual(signals.detectPressureTactics('Please reply immediately if you have questions.'), false);
+  assert.strictEqual(signals.detectPressureTactics('Hurry up and finish your homework.'), false);
+  assert.strictEqual(signals.detectPressureTactics('For immediate release to the press.'), false);
+  assert.strictEqual(signals.detectPressureTactics('Limited time offer ends in 24 hours.'), true);
+  assert.strictEqual(signals.detectPressureTactics('Urgent: verify your account immediately.'), true);
+  assert.strictEqual(signals.detectPressureTactics('Action required: update your payment method.'), true);
 });
 
 test('signals.detectMissingPolicies', (t) => {

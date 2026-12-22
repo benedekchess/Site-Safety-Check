@@ -107,9 +107,19 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   function detectPressureTactics(text) {
     const t = String(text || '');
     const patterns = [
-      /act\s+now/i, /urgent/i, /final\s+warning/i, /account\s+will\s+be\s+(suspended|closed|deleted)/i,
-      /immediately/i, /limited\s+time/i, /hurry/i, /do\s+not\s+(delay|wait)/i, /your\s+account\s+will\s+be/i,
-      /suspended\s+within/i, /action\s+required/i,
+      /act\s+now/i,
+      /do\s+not\s+(?:delay|wait)/i,
+      /final\s+warning/i,
+      /account\s+will\s+be\s+(?:suspended|closed|deleted)/i,
+      /your\s+account\s+will\s+be/i,
+      /suspended\s+within/i,
+      /urgent[:\s-]+(?:action|attention|verify|update|confirm|secure|issue|problem|security)/i,
+      /(?:account|order|payment|billing)\s+urgent/i,
+      /immediately\s+(?:verify|update|confirm|action|secure|login|respond|contact)/i,
+      /limited\s+time\s+(?:offer|deal|sale|promotion|window)/i,
+      /(?:offer|sale|promotion)\s+ends?\s+in/i,
+      /hurry\s+(?:before|to\s+(?:act|buy|order|claim|verify|secure|update|confirm))/i,
+      /action\s+required/i,
     ];
     return patterns.some((p) => p.test(t));
   }

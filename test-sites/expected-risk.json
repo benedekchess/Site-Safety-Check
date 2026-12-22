@@ -7,8 +7,8 @@
     "distribution": {
       "1": 0,
       "2": 4,
-      "3": 5,
-      "4": 5,
+      "3": 4,
+      "4": 6,
       "5": 6
     },
     "minRating": 2,
@@ -100,9 +100,9 @@
     {
       "file": "s04-countdown.html",
       "url": "http://localhost:8080/s04-countdown.html",
-      "points": 5,
-      "rating": 3,
-      "label": "Suspicious",
+      "points": 7,
+      "rating": 4,
+      "label": "Very suspicious",
       "signals": {
         "httpsMissing": true,
         "blocklist": false,
@@ -111,7 +111,7 @@
         "countdown": true,
         "fakeRedirect": false,
         "obstructiveScript": false,
-        "pressure": false,
+        "pressure": true,
         "missingPolicies": false,
         "largeDiscount": false,
         "youngDomain": false,
@@ -119,7 +119,8 @@
       },
       "reasons": [
         "The site is not using a secure HTTPS connection.",
-        "The page uses a countdown or expiry timer to pressure visitors."
+        "The page uses a countdown or expiry timer to pressure visitors.",
+        "The page uses urgent, high-pressure language."
       ],
       "productPage": false,
       "trust": "Unknown",
@@ -270,7 +271,7 @@
     {
       "file": "s10-fake-redirect-countdown.html",
       "url": "http://localhost:8080/s10-fake-redirect-countdown.html",
-      "points": 9,
+      "points": 11,
       "rating": 5,
       "label": "Very suspicious, known dangerous",
       "signals": {
@@ -281,7 +282,7 @@
         "countdown": true,
         "fakeRedirect": true,
         "obstructiveScript": false,
-        "pressure": false,
+        "pressure": true,
         "missingPolicies": false,
         "largeDiscount": false,
         "youngDomain": false,
@@ -290,7 +291,8 @@
       "reasons": [
         "The site is not using a secure HTTPS connection.",
         "The page uses a countdown or expiry timer to pressure visitors.",
-        "The page has buttons that link to a different domain."
+        "The page has buttons that link to a different domain.",
+        "The page uses urgent, high-pressure language."
       ],
       "productPage": false,
       "trust": "Unknown",
@@ -533,7 +535,7 @@
     {
       "file": "s18-discount-countdown.html",
       "url": "http://localhost:8080/s18-discount-countdown.html",
-      "points": 8,
+      "points": 10,
       "rating": 5,
       "label": "Very suspicious, known dangerous",
       "signals": {
@@ -544,7 +546,7 @@
         "countdown": true,
         "fakeRedirect": false,
         "obstructiveScript": false,
-        "pressure": false,
+        "pressure": true,
         "missingPolicies": false,
         "largeDiscount": true,
         "youngDomain": false,
@@ -553,6 +555,7 @@
       "reasons": [
         "The site is not using a secure HTTPS connection.",
         "The page uses a countdown or expiry timer to pressure visitors.",
+        "The page uses urgent, high-pressure language.",
         "The page advertises a very large discount."
       ],
       "productPage": false,
