@@ -28,7 +28,8 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | 4 | DONE | 6e5a8246e7eff949593484a05f13d99f6d9a5d07 | scoring + review classifier + scoring and review tests | 2026-12-22 |
 | 5 | DONE | 9c3402531b9b8a5af22f3224c062fc21fb29d646 | blocklist + signal detectors + signals tests | 2026-12-22 |
 | 6 | DONE | 9c3402531b9b8a5af22f3224c062fc21fb29d646 | background orchestration, RDAP, visits, Firefox blocking | 2026-12-22 |
-| 7 | IN PROGRESS | commit: pending | Chromium content shield and scan trigger | 2026-12-22 |
+| 7 | DONE | 42b2c0c10470902e9484f5624854f6be63512445 | Chromium content shield and scan trigger | 2026-12-22 |
+| 8 | IN PROGRESS | commit: pending | in-page warning modal and warning page | 2026-12-22 |
 
 ## Next step
 Step 2 — Scaffold, manifests, build script, icons, vendored polyfill
