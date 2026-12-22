@@ -22,7 +22,8 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 ## Completed log
 | Step | Status | Commit hash | Files / results | Date |
 |------|--------|-------------|-----------------|------|
-| 1 | DONE | commit: pending | .gitignore, LICENSE, PROCESS.md | 2026-12-22 |
+| 1 | DONE | 990c2df018756e67e81571d4edb2c59c06a69682 | .gitignore, LICENSE, PROCESS.md | 2026-12-22 |
+| 2 | IN PROGRESS | commit: pending | package.json, manifests, build.mjs, icons, vendor polyfill, build verified; tests 0 | 2026-12-22 |
 
 ## Next step
 Step 2 — Scaffold, manifests, build script, icons, vendored polyfill
