@@ -8,6 +8,7 @@ const DATA = path.join(ROOT, 'data');
 const ICONS = path.join(ROOT, 'icons');
 const MANIFESTS = path.join(ROOT, 'manifests');
 const DIST = path.join(ROOT, 'dist');
+const EXTENSION_FILES = path.join(ROOT, 'extension-files');
 
 const SHARED = [
   'src/shared/constants.js',
@@ -57,13 +58,14 @@ function rmdir(p) {
 }
 
 function zipDir(dir, zipPath) {
-  execSync(`zip -r -X -9 "${zipPath}" "${path.basename(dir)}"`, { cwd: path.dirname(dir), stdio: 'pipe' });
+  execSync(`zip -r -X -9 "${zipPath}" .`, { cwd: dir, stdio: 'pipe' });
 }
 
 (async () => {
   const targets = process.argv.slice(2).length ? process.argv.slice(2) : ['chromium', 'firefox'];
   rmdir(DIST);
   fs.mkdirSync(DIST, { recursive: true });
+  fs.mkdirSync(EXTENSION_FILES, { recursive: true });
   for (const t of targets) {
     const distRoot = path.join(DIST, t);
     copyDir(SRC, distRoot);
@@ -79,6 +81,7 @@ function zipDir(dir, zipPath) {
     write(path.join(distRoot, 'manifest.json'), manifest);
 
     zipDir(distRoot, path.join(DIST, `scamshield-${t}.zip`));
+    fs.copyFileSync(path.join(DIST, `scamshield-${t}.zip`), path.join(EXTENSION_FILES, `scamshield-${t}.zip`));
   }
   console.log('build ok');
 })().catch((err) => { console.error(err); process.exit(1); });
