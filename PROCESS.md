@@ -37,13 +37,14 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | 13 | DONE | cf6b896e0c9aff1752b3cb86eca4b49f400cdc81 (final QA); 40f5d23091ec3b198f3b4fd51b00b7066dfdde32 (packaged zips + README install flow) | final QA, build, package verification; 40 tests pass | 2026-12-22 |
 
 ## Next step
-Manual: capture screenshots, load the rebuilt packages (unzip + Load unpacked on Chromium/Edge/Brave; Load Temporary Add-on on Firefox), smoke test, then submit to stores per README (manual, no submission).
+Manual: capture screenshots, load the rebuilt packages (unzip + Load unpacked on Chromium/Edge/Brave; Load Temporary Add-on on Firefox), smoke test, then submit to stores per README (manual, no submission). For Brave/Chrome, select the folder that directly contains `manifest.json` (e.g. `dist/chromium` or the extracted `scamshield-chromium/` folder), not the parent staging folder or a folder containing only `manifest.chromium.json`.
 
 ## Follow-up work (post-step-13)
 
 | Item | Status | Commit | Files / results | Date |
 |------|--------|--------|-----------------|------|
 | Localhost fixture validation + package folder rename | DONE | 983521be185cd88475feb20f9be88837f5ed82e4 (add localhost fixture validation, fix policy detector, and use extension files folder) | `test-sites/` (20 fixtures, `generate.mjs`, `compute-ratings.mjs`, `expected-risk.md`/`.json`); `src/shared/signals.js` false-negative fix for "No Contact Info"; `tests/signals.test.mjs` coverage; `README.md` test-sites section and `extension files` folder name; rebuilt zips include the fix; 40 tests pass; fixture distribution 2:4, 3:5, 4:5, 5:6 | 2026-12-22 |
+| Brave load-path fix + build package verification | DONE | 4ac506a7704ba34932a01b8b9cb8a927af7364e2 (fix Brave manifest load guidance and verify built packages) | `build.mjs` verifies each package (manifest at zip root, required files, Chromium service_worker / Firefox background.scripts + Gecko ID); `README.md`/`TESTING.md` troubleshooting for "Manifest file is missing or unreadable"; refreshed `~/Downloads/gh-test/Site-Safety-Check/chromium/scamshield-chromium` and `firefox` with current zips; builds pass, 40 tests pass | 2026-12-22 |
 
 ## Open issues
 - Registrable-domain accuracy without a full public-suffix list; rare country-code suffixes may be over/under-counted. Acceptable for MVP; can swap to a full PSL later.
