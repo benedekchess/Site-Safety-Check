@@ -70,7 +70,7 @@ function zipDir(dir, zipPath) {
     copyDir(DATA, path.join(distRoot, 'data'));
     copyDir(ICONS, path.join(distRoot, 'icons'));
 
-    concat([...SHARED, 'src/background/service-worker.js'], path.join(distRoot, 'background/service-worker.js'));
+    concat([...SHARED, 'src/background/background.js', 'src/background/service-worker.js'], path.join(distRoot, 'background/service-worker.js'));
     concat([...SHARED, 'src/content/content-script.js'], path.join(distRoot, 'content/content-script.js'));
     concat([...POPUP_SHARED, 'src/popup/popup.js'], path.join(distRoot, 'popup/popup.js'));
     concat([...POPUP_SHARED, 'src/warning/warning.js'], path.join(distRoot, 'warning/warning.js'));

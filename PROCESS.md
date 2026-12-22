@@ -25,7 +25,8 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | 1 | DONE | 990c2df018756e67e81571d4edb2c59c06a69682 | .gitignore, LICENSE, PROCESS.md | 2026-12-22 |
 | 2 | DONE | f2954490403bc0d36517298a3a18598897af72ac | package.json, manifests, build.mjs, icons, vendor polyfill; build verified; tests 0 | 2026-12-22 |
 | 3 | DONE | e7dd45dbb0c413c0f8bec50f314c0cef6a898160 | shared core (constants, domain, storage, messages, i18n) + domain tests | 2026-12-22 |
-| 4 | IN PROGRESS | commit: pending | scoring + review classifier + scoring and review tests | 2026-12-22 |
+| 4 | DONE | 6e5a8246e7eff949593484a05f13d99f6d9a5d07 | scoring + review classifier + scoring and review tests | 2026-12-22 |
+| 5 | IN PROGRESS | commit: pending | blocklist + signal detectors + signals tests | 2026-12-22 |
 
 ## Next step
 Step 2 — Scaffold, manifests, build script, icons, vendored polyfill

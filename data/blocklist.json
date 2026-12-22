@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "updated": "2026-12-22",
+  "domains": [
+    "scam-example.invalid",
+    "danger-store.invalid",
+    "fake-deals.invalid",
+    "phish-site.invalid",
+    "rogue-shop.invalid"
+  ]
+}
