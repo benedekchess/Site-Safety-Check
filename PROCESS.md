@@ -43,7 +43,7 @@ Manual: capture screenshots, load the rebuilt packages (unzip + Load unpacked on
 
 | Item | Status | Commit | Files / results | Date |
 |------|--------|--------|-----------------|------|
-| Localhost fixture validation + package folder rename | IN PROGRESS | commit: pending | `test-sites/` (20 fixtures, `generate.mjs`, `compute-ratings.mjs`, `expected-risk.md`/`.json`); `src/shared/signals.js` false-negative fix for "No Contact Info"; `tests/signals.test.mjs` coverage; `README.md` test-sites section and `extension files` folder name; rebuilt zips include the fix; 40 tests pass; fixture distribution 2:4, 3:5, 4:5, 5:6 | 2026-12-22 |
+| Localhost fixture validation + package folder rename | DONE | 983521be185cd88475feb20f9be88837f5ed82e4 (add localhost fixture validation, fix policy detector, and use extension files folder) | `test-sites/` (20 fixtures, `generate.mjs`, `compute-ratings.mjs`, `expected-risk.md`/`.json`); `src/shared/signals.js` false-negative fix for "No Contact Info"; `tests/signals.test.mjs` coverage; `README.md` test-sites section and `extension files` folder name; rebuilt zips include the fix; 40 tests pass; fixture distribution 2:4, 3:5, 4:5, 5:6 | 2026-12-22 |
 
 ## Open issues
 - Registrable-domain accuracy without a full public-suffix list; rare country-code suffixes may be over/under-counted. Acceptable for MVP; can swap to a full PSL later.
@@ -55,4 +55,4 @@ Manual: capture screenshots, load the rebuilt packages (unzip + Load unpacked on
 ## Environment
 - node --version: v22.23.4
 - gh auth: logged in as benedekchess (repo scope)
-- Repo: https://github.com/benedekchess/ScamShield
+- Repo: https://github.com/benedekchess/Site-Safety-Check.git (GitHub renamed ScamShield; origin updated to the canonical URL; pushes via the old URL still redirect)
