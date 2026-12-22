@@ -1,0 +1,38 @@
+# PROCESS.md — Site Safety Check (scamshield) build log
+
+## Goal
+Build and publish-ready-package a cross-browser Manifest V3 extension named **Site Safety Check** (repo: `benedekchess/scamshield`) that warns users about suspicious websites before interaction. Ship one shared codebase producing a Chromium zip (Chrome/Edge/Brave) and a Firefox zip (AMO), with local-only heuristics, optional RDAP domain-age lookup (off by default), unit tests, docs, and store-listing assets. No store submissions.
+
+## Ordered steps (baseline, mirror of the implementation plan)
+
+1. Step 1 — Bootstrap repo + PROCESS.md (first commit, no code)
+2. Step 2 — Scaffold, manifests, build script, icons, vendored polyfill
+3. Step 3 — Shared core (constants, domain/utils, storage, messages)
+4. Step 4 — Scoring + review classifier + unit tests
+5. Step 5 — Signal detection (HTML/DOM/text) + blocklist + lookalike
+6. Step 6 — Background/service worker (scan orchestration, RDAP, visits, Firefox blocking)
+7. Step 7 — Chromium content script (shield + analysis + 3s cap)
+8. Step 8 — In-page warning modal (shared UI)
+9. Step 9 — Toolbar popup
+10. Step 10 — Product review same-site check + trust level
+11. Step 11 — Build, package, manual-load verification notes
+12. Step 12 — Docs, store listings, changelog
+13. Step 13 — Final QA and handoff
+
+## Completed log
+| Step | Status | Commit hash | Files / results | Date |
+|------|--------|-------------|-----------------|------|
+| 1 | DONE | commit: pending | .gitignore, LICENSE, PROCESS.md | 2026-12-22 |
+
+## Next step
+Step 2 — Scaffold, manifests, build script, icons, vendored polyfill
+
+## Open issues
+- Environment note: mutating git/gh commands are policy-restricted in this planning session; execution requires an agent/run with git push and gh permissions. Step 1 is being executed here under available write permissions.
+- Tests: N/A - bootstrap (node --test not yet applicable).
+- Node version recorded below.
+
+## Environment
+- node --version: v22.23.4
+- gh auth: logged in as benedekchess (repo scope)
+- Repo: https://github.com/benedekchess/ScamShield (remote origin/main exists, initial commit 9ba66f4)
