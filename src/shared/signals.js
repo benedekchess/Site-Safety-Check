@@ -113,14 +113,16 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     ];
     return patterns.some((p) => p.test(t));
   }
-  const POLICY = /privacy\s*policy|terms\s+of\s+(service|use)|cookie\s+policy|contact\s+(us|page)?|about\s+us|support/i;
+  const POLICY = /privacy\s*policy|terms\s+of\s+(service|use)|cookie\s+policy|about\s+us|support/i;
+  const CONTACT_LINK = /contact\b/i;
+  const CONTACT_TEXT = /contact\s+(?:us|page)\b/i;
   function detectMissingPolicies(links, text) {
     let found = false;
     for (const link of links || []) {
       const t = String((link && link.text || '') + ' ' + (link && link.url || ''));
-      if (POLICY.test(t)) { found = true; break; }
+      if (POLICY.test(t) || CONTACT_LINK.test(t)) { found = true; break; }
     }
-    if (!found && text) { if (POLICY.test(text)) found = true; }
+    if (!found && text) { if (POLICY.test(text) || CONTACT_TEXT.test(text)) found = true; }
     return !found;
   }
   function detectLargeDiscount(text, domFacts) {

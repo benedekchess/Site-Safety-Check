@@ -8,7 +8,7 @@ const DATA = path.join(ROOT, 'data');
 const ICONS = path.join(ROOT, 'icons');
 const MANIFESTS = path.join(ROOT, 'manifests');
 const DIST = path.join(ROOT, 'dist');
-const EXTENSION_FILES = path.join(ROOT, 'extension-files');
+const EXTENSION_FILES = path.join(ROOT, 'extension files');
 
 const SHARED = [
   'src/shared/constants.js',

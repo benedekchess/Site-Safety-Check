@@ -29,25 +29,25 @@ If a page scores as suspicious, a warning is shown so you can decide whether to 
 
 ## Install (developer mode, no store submission yet)
 
-Pre-built packages are in `extension-files/`:
+Pre-built packages are in `extension files/`:
 
-- `extension-files/scamshield-chromium.zip` — Chrome / Edge / Brave
-- `extension-files/scamshield-firefox.zip` — Firefox
+- `extension files/scamshield-chromium.zip` — Chrome / Edge / Brave
+- `extension files/scamshield-firefox.zip` — Firefox
 
 ### Chrome / Edge / Brave (Chromium)
-1. Download `extension-files/scamshield-chromium.zip` and unzip it to a folder (e.g. `scamshield-chromium/`).
+1. Download `extension files/scamshield-chromium.zip` and unzip it to a folder (e.g. `scamshield-chromium/`).
 2. Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
 3. Enable **Developer mode**.
 4. Click **Load unpacked** and select the folder that contains `manifest.json` (the folder you unzipped the zip into).
 5. The Site Safety Check icon appears in the toolbar.
 
 ### Firefox
-1. Get `extension-files/scamshield-firefox.zip`.
+1. Get `extension files/scamshield-firefox.zip`.
 2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on...** and select `extension-files/scamshield-firefox.zip` directly (Firefox loads the zip without extracting).
+3. Click **Load Temporary Add-on...** and select `extension files/scamshield-firefox.zip` directly (Firefox loads the zip without extracting).
 4. The temporary add-on lasts until you restart Firefox. For a persistent install, sign and submit via addons.mozilla.org (see Publishing below).
 
-To rebuild the packages from source: `npm run build`, which writes the same zips to `extension-files/`.
+To rebuild the packages from source: `npm run build`, which writes the same zips to `extension files/`.
 
 ## How to use
 
@@ -94,9 +94,22 @@ npm install   # no runtime dependencies; only for the lockfile
 npm run build
 ```
 
-This produces `extension-files/scamshield-chromium.zip` (Chrome/Edge/Brave) and `extension-files/scamshield-firefox.zip` (Firefox), and copies them to `dist/` as build intermediates.
+This produces `extension files/scamshield-chromium.zip` (Chrome/Edge/Brave) and `extension files/scamshield-firefox.zip` (Firefox), and copies them to `dist/` as build intermediates.
 
 To load: unzip the Chromium zip and use **Load unpacked** (Developer mode) in Chrome/Edge/Brave; on Firefox use **Load Temporary Add-on** and pick the Firefox zip directly.
+
+## Localhost test fixtures
+
+`test-sites/` contains 20 generated static pages covering clean pages, pressure/countdown/discount language, fake cross-domain redirects, missing policies, combinations, and a product page with bad reviews. See `test-sites/README.md` for details.
+
+```sh
+node test-sites/generate.mjs          # regenerate the fixtures
+cd test-sites && python3 -m http.server 8080
+```
+
+Load the extension, open `http://localhost:8080/s01-clean.html`, and reset visit counts in the popup between fixtures: all fixtures share the registrable domain `localhost`, and the extension scans only the first 5 visits per domain. Because every fixture is HTTP, the minimum possible rating is 2 (the HTTPS signal).
+
+`node test-sites/compute-ratings.mjs` checks the fixtures against the extension's shared scoring modules and writes `expected-risk.md` / `expected-risk.json`. Current distribution: 4 rating-2, 5 rating-3, 5 rating-4, and 6 rating-5 fixtures.
 
 ## Screenshots
 

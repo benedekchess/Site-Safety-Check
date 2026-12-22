@@ -80,6 +80,9 @@ test('signals.detectMissingPolicies', (t) => {
   assert.strictEqual(signals.detectMissingPolicies([{ text: 'Home', url: '/' }], ''), true);
   assert.strictEqual(signals.detectMissingPolicies([], 'See our terms of service here.'), false);
   assert.strictEqual(signals.detectMissingPolicies([], 'No legal info.'), true);
+  assert.strictEqual(signals.detectMissingPolicies([], 'No Contact Info here.'), true);
+  assert.strictEqual(signals.detectMissingPolicies([], 'Contact us today.'), false);
+  assert.strictEqual(signals.detectMissingPolicies([{ text: 'Contact', url: '/contact' }], ''), false);
 });
 
 test('signals.detectLargeDiscount', (t) => {

@@ -34,10 +34,16 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | 10 | DONE | 2ccefa295ca0831d76d099cde8cb5303ddafd998 | same-site review check and trust level | 2026-12-22 |
 | 11 | DONE | n/a (verification only, no new files) | build, package, manifest verification; web-ext not installed (manifest lint skipped, non-blocking) | 2026-12-22 |
 | 12 | DONE | d293b9fef25d04799c54a0def37e6aa9bbb7a8e8 | docs, store listings, changelog | 2026-12-22 |
-| 13 | IN PROGRESS | commit: pending | final QA and handoff | 2026-12-22 |
+| 13 | DONE | cf6b896e0c9aff1752b3cb86eca4b49f400cdc81 (final QA); 40f5d23091ec3b198f3b4fd51b00b7066dfdde32 (packaged zips + README install flow) | final QA, build, package verification; 40 tests pass | 2026-12-22 |
 
 ## Next step
-Manual: add screenshots, load unpacked for smoke test, submit to stores per README (manual, no submission).
+Manual: capture screenshots, load the rebuilt packages (unzip + Load unpacked on Chromium/Edge/Brave; Load Temporary Add-on on Firefox), smoke test, then submit to stores per README (manual, no submission).
+
+## Follow-up work (post-step-13)
+
+| Item | Status | Commit | Files / results | Date |
+|------|--------|--------|-----------------|------|
+| Localhost fixture validation + package folder rename | IN PROGRESS | commit: pending | `test-sites/` (20 fixtures, `generate.mjs`, `compute-ratings.mjs`, `expected-risk.md`/`.json`); `src/shared/signals.js` false-negative fix for "No Contact Info"; `tests/signals.test.mjs` coverage; `README.md` test-sites section and `extension files` folder name; rebuilt zips include the fix; 40 tests pass; fixture distribution 2:4, 3:5, 4:5, 5:6 | 2026-12-22 |
 
 ## Open issues
 - Registrable-domain accuracy without a full public-suffix list; rare country-code suffixes may be over/under-counted. Acceptable for MVP; can swap to a full PSL later.
