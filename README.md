@@ -1,117 +1,97 @@
-# Site Safety Check
+# ScamShield — Site Safety Check
 
-A cross-browser Manifest V3 extension that warns you about suspicious websites before you interact with them. Uses local-only heuristics (no analytics, no telemetry, no Google scraping) with an optional domain-age lookup via RDAP.
+A cross-browser Manifest V3 extension that scans websites for safety using an AI provider (Groq, Google Gemini, or OpenAI). Enter an API key to enable scanning. Version 0.2.0.
+
+Repo: https://github.com/benedekchess/Site-Safety-Check.git
 
 ## What it does
 
-When you visit a new website (fewer than 5 visits to that domain), the extension scores the page using local signals:
-
-- HTTPS usage
-- Known-danger blocklist
-- Lookalike/typosquat domain names (e.g. a domain resembling a well-known brand)
-- Random, hyphenated, or numeric domain names
-- Countdown / expiry timers and pressure language
-- Buttons that redirect to a different domain
-- Blocking overlays and traps
-- Missing privacy policy, terms, or contact information
-- Very large advertised discounts
-- Very recently registered domains (only when you enable domain age)
-- Same-site product review complaints (1★/2★)
-
-If a page scores as suspicious, a warning is shown so you can decide whether to continue. Sites you visit often (5+ visits) and sites you skip are never re-scanned, so known-safe pages don't flash a warning.
+- AI-powered safety scan: on a scannable navigation, the extension sends page data (URL, domain, HTTPS, title, visible text, and a link sample) to your configured AI provider.
+- The AI returns a verdict (`safe` / `suspicious` / `dangerous`) with confidence and reasons, mapped to a 1–5 rating.
+- On first use, enter an API key in the popup, choose a provider/model, and enable AI scanning (Save / Test / Remove buttons).
+- Suspicious or dangerous pages show a warning modal (AI is async, so the warning appears after the page loads; the page is never blocked mid-stream).
+- Sites visited 5+ times and domains you skip are not re-scanned.
+- Popup shows the latest scan result for the current site.
 
 ## What it does NOT do
 
-- No analytics or telemetry of any kind.
-- No network calls except the optional RDAP domain-age lookup (when you turn it on) and same-site review pages you choose to read.
-- No Google scraping or API use.
-- No shopping/comparison features.
+- No local heuristics: no blocklist, no lookalike/typosquat detection, no pressure-language detection, no product review checking.
+- No RDAP domain-age lookup by default (retained but disabled by default; not part of AI scanning).
+- No Google scraping unless your AI provider does so itself.
+- No analytics or telemetry.
 
-## Install (developer mode, no store submission yet)
+## Install (developer mode, no store submission)
 
-Pre-built packages are in `extension files/`:
+Prebuilt packages are in `extension files/`:
 
 - `extension files/scamshield-chromium.zip` — Chrome / Edge / Brave
 - `extension files/scamshield-firefox.zip` — Firefox
 
 ### Chrome / Edge / Brave (Chromium)
-1. Download `extension files/scamshield-chromium.zip` and unzip it to a folder (e.g. `scamshield-chromium/`).
+1. Unzip `scamshield-chromium.zip` to a folder (e.g. `scamshield-chromium/`).
 2. Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
 3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the folder that contains `manifest.json` (the folder you unzipped the zip into).
+4. Click **Load unpacked** and select the folder that directly contains `manifest.json` — e.g. `dist/chromium` after `npm run build`, or the folder you unzipped the zip into.
 5. The Site Safety Check icon appears in the toolbar.
+
+**Brave/Chrome "Manifest file is missing or unreadable":** select the folder that directly contains `manifest.json`. Not the folder containing the zip, not the repo root, and not a folder that only contains `manifest.chromium.json`. Verify with `test -f <folder>/manifest.json`. After `npm run build`, select `dist/chromium`.
 
 ### Firefox
 1. Get `extension files/scamshield-firefox.zip`.
 2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on...** and select `extension files/scamshield-firefox.zip` directly (Firefox loads the zip without extracting).
-4. The temporary add-on lasts until you restart Firefox. For a persistent install, sign and submit via addons.mozilla.org (see Publishing below).
-
-**If Brave/Chrome says "Manifest file is missing or unreadable":** the folder you selected must directly contain `manifest.json`. Select the folder you get after unzipping the package (e.g. `scamshield-chromium/`), not the folder containing the zip, not the repo root, and not a folder that only contains `manifest.chromium.json`. After `npm run build`, select `dist/chromium`. Check with `test -f <folder>/manifest.json`.
-
-To rebuild the packages from source: `npm run build`, which writes the same zips to `extension files/` and verifies each package (manifest at the zip root, required files, and target-specific manifest fields) before finishing.
+3. Click **Load Temporary Add-on...** and select the Firefox zip directly (Firefox loads the zip without extracting).
+4. The temporary add-on lasts until you restart Firefox.
 
 ## How to use
 
-- **Toolbar popup:** Click the extension icon to see the latest scan result for the current site (rating, label, reasons, trust level, review summary), or "No scan result for this site yet." if nothing has been scanned.
-- **Domain age:** The popup has a "Check domain age" toggle, off by default. Turning it on sends the domain name to the registry RDAP server (rdap.org) to check when it was registered; recently registered domains add to the suspicion score. The extension asks for permission the first time you enable it.
-- **Reset visit counts:** Clears the per-domain visit counter so sites are re-evaluated.
-- **Skipped domains:** Sites you skip ("Don't show again for this site") are listed in the popup with a Remove button each.
+1. **API key setup:** Click the extension icon, enter your API key, choose a provider (Groq, Google, OpenAI), optionally set a model, check **Enable AI scanning**, then click **Save**. Use **Test** to verify the key works, or **Remove** to clear it. Provider sign-up links: Groq at groq.com, Google at makersuite.google.com, OpenAI at openai.com.
+2. **Scanning flow:** Visit a site. On the first 5 visits to a domain (unless skipped) with AI scanning enabled, the extension gathers page data and calls your AI provider; the result (verdict, confidence, reasons) is stored locally.
+3. **Warning modal:** Suspicious or dangerous results inject a warning modal showing the verdict, confidence, and reasons.
+4. **Skip / reset:** Skip a domain to stop re-scanning it (listed in the popup with a Remove button each). Click **Reset visit counts** to clear per-domain visit counters so sites are re-evaluated.
 
 ## Privacy
 
-All data is stored locally in your browser (`storage.local`) and never leaves your device except:
-
-- Optional RDAP lookup: when domain age is enabled AND you grant permission, the domain name is sent to `https://rdap.org/domain/<domain>`. Results are cached locally. Default: off.
-- Same-site reviews: on product pages, the extension reads review text from the same website's own domain only. It never fetches Google or third-party review sites.
-
-Stored items (`storage.local`):
-- `visitCounts`: visit count per registrable domain.
-- `skipDomains`: domains you've chosen to skip.
-- `settings`: domain age on/off.
-- `rdapCache`: cached RDAP results.
-- `lastResult`: the latest scan result for the toolbar popup.
+- API key and scan results are stored locally in your browser (`storage.local`); nothing is sent to the ScamShield authors.
+- Page content (URL, domain, title, visible text, links) is sent to your AI provider for analysis; the provider's privacy policy and terms apply.
+- Network calls go only to the AI provider endpoint (and optionally `rdap.org` if you enable domain age).
 
 ## Permissions explained
 
-- `storage`: remember visit counts, skip list, settings, and cached results locally.
-- `tabs`: open a new tab for the "Search Google reviews" action.
-- `webNavigation` / `webNavigation` events: count top-level navigations per domain so known sites aren't re-scanned.
-- `webRequest`, `webRequestBlocking` (Firefox only): inspect and, when suspicious, replace the page response with a warning before it renders.
-- `optional_host_permissions: https://*/*`: declared but **not granted by default**. Only requested when you enable domain age, so the optional RDAP lookup can reach `https://rdap.org`. This permission is not used for anything else.
+- `storage`: persist visit counts, skip list, settings, API key/provider/model, and last scan result locally.
+- `tabs`: extension messaging support.
+- `webNavigation`: count top-level navigations per domain so known sites (5+ visits) aren't re-scanned.
+- `optional_host_permissions: https://*/*`: declared but not granted by default; requested at runtime to reach AI provider endpoints for scanning. Not used for anything else.
 
 ## Limitations
 
-- Registrable-domain (eTLD+1) detection uses a built-in list of common multi-part suffixes; rare country-code suffixes may be mis-scoped.
-- The 3-second scan cap means very slow pages may not get a warning (the shield is removed and no false-positive warning is shown).
-- Review detection is heuristic and may miss site-specific review widgets; it reports the actual count it finds.
-- Firefox MV3 blocking support varies by version; this targets modern Firefox (strict_min_version 109).
+- Verdicts depend on your AI provider's accuracy and model; false positives and false negatives are possible.
+- An API key is required; scanning is disabled until one is configured and enabled.
+- Each scannable navigation makes a network call to the AI provider (latency, provider outages, and the provider's rate limits apply).
+- 30-second request timeout per AI call.
+- Because AI is async, the warning appears after the page loads; the extension cannot block page render (no `webRequestBlocking` path).
+- Only the first 5 visits per domain are scanned; skipped domains are never re-scanned.
 
 ## Build
 
-Requires Node.js (>=18) and the `zip` command.
+Requires Node.js >=18 and the `zip` command.
 
 ```
-npm install   # no runtime dependencies; only for the lockfile
+npm install   # lockfile only; no runtime dependencies
 npm run build
 ```
 
-This produces `extension files/scamshield-chromium.zip` (Chrome/Edge/Brave) and `extension files/scamshield-firefox.zip` (Firefox), and copies them to `dist/` as build intermediates.
-
-To load: unzip the Chromium zip and use **Load unpacked** (Developer mode) in Chrome/Edge/Brave; on Firefox use **Load Temporary Add-on** and pick the Firefox zip directly.
+`npm run build` produces `extension files/scamshield-chromium.zip` and `extension files/scamshield-firefox.zip` (also copied to `dist/` as build intermediates) and verifies each package (manifest at the zip root, required files, target-specific manifest fields).
 
 ## Localhost test fixtures
 
-`test-sites/` contains 20 generated static pages covering clean pages, pressure/countdown/discount language, fake cross-domain redirects, missing policies, combinations, and a product page with bad reviews. See `test-sites/README.md` for details.
+`test-sites/` contains generated static pages.
 
-```sh
-node test-sites/generate.mjs          # regenerate the fixtures
+```
+node test-sites/generate.mjs   # regenerate fixtures
 cd test-sites && python3 -m http.server 8080
 ```
 
-Load the extension, open `http://localhost:8080/s01-clean.html`, and reset visit counts in the popup between fixtures: all fixtures share the registrable domain `localhost`, and the extension scans only the first 5 visits per domain. Because every fixture is HTTP, the minimum possible rating is 2 (the HTTPS signal).
-
-`node test-sites/compute-ratings.mjs` checks the fixtures against the extension's shared scoring modules and writes `expected-risk.md` / `expected-risk.json`. Current distribution: 4 rating-2, 5 rating-3, 5 rating-4, and 6 rating-5 fixtures.
+Load the extension, open `http://localhost:8080/...` fixtures, and reset visit counts in the popup between pages: all fixtures share the `localhost` domain, and the extension scans only the first 5 visits per domain.
 
 ## Screenshots
 
@@ -121,11 +101,7 @@ Screenshot images still need to be captured from a real installation and added t
 
 ## Publishing (no submission done here)
 
-- **Chrome Web Store:** load the unpacked `dist/chromium` folder, then package and publish via the Chrome Web Store developer dashboard. A one-time developer fee applies.
-- **Edge Add-ons:** submit the Chromium package via the Edge Add-ons developer portal.
-- **Firefox / AMO:** sign the package with `web-ext sign` (requires AMO API credentials) or submit via addons.mozilla.org for review and signing.
-
-No store submission is performed by this repository.
+No store submission is performed by this repository. Publish manually: Chrome Web Store, Edge Add-ons, or Firefox AMO (sign with `web-ext sign` or submit for review).
 
 ## License
 

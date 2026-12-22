@@ -5,39 +5,28 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   if (!browser) return;
   const M = NS.messages;
   const St = NS.storage;
-  const An = NS.analyze;
-  const Sg = NS.signals;
+  const Ai = NS.ai;
   const C = NS.constants;
   const MAX_VISITS = C.MAX_VISITS_BEFORE_TRUST;
 
   const snapshot = new Map();
-  let domainAgeEnabled = false;
-  let rdapPermissionGranted = false;
-  let blocklist = { version: 0, updated: '', domains: [] };
+  let aiSettings = { apiKey: null, apiProvider: null, aiModel: null, aiScanEnabled: false };
 
   async function refreshSnapshot() {
     try {
-      const [vc, sd, st] = await Promise.all([St.getVisitCounts(), St.getSkipDomains(), St.getSettings()]);
+      const [vc, sd, st] = await Promise.all([St.getVisitCounts(), St.getSkipDomains(), St.getAiSettings()]);
       const map = new Map();
       for (const [d, c] of Object.entries(vc || {})) {
         map.set(d, { visitCount: Number(c) || 0, skipped: Boolean((sd || {})[d]) });
       }
       snapshot.clear();
       for (const [k, v] of map) snapshot.set(k, v);
-      domainAgeEnabled = Boolean(st && st.domainAgeEnabled);
+      aiSettings = st || { apiKey: null, apiProvider: null, aiModel: null, aiScanEnabled: false };
     } catch { /* fail open */ }
   }
 
   function snapshotEntry(domain) {
     return snapshot.get(domain) || { visitCount: 0, skipped: false };
-  }
-
-  async function loadBlocklist() {
-    try {
-      const res = await fetch(browser.runtime.getURL('data/blocklist.json'));
-      if (res.ok) blocklist = await res.json();
-    } catch { blocklist = { version: 0, updated: '', domains: [] }; }
-    return blocklist;
   }
 
   async function shouldScanDomain(domain) {
@@ -46,63 +35,36 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     return entry.visitCount < MAX_VISITS && !entry.skipped;
   }
 
-  async function lookupRdap(domain) {
-    const cache = await St.getRdapCache();
-    const entry = cache[domain];
-    const now = Date.now();
-    if (entry && entry.status === 'ok' && now - new Date(entry.checkedAt).getTime() < C.RDAP_CACHE_TTL_MS) return entry;
-    let result = { registeredAt: null, checkedAt: new Date(now).toISOString(), status: 'unknown' };
-    if (domainAgeEnabled && rdapPermissionGranted) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), C.RDAP_TIMEOUT_MS);
-        const res = await fetch('https://rdap.org/domain/' + encodeURIComponent(domain), { signal: controller.signal });
-        clearTimeout(timeout);
-        if (res.ok) {
-          const json = await res.json();
-          const events = json.events || [];
-          const reg = events.find((e) => e.eventAction === 'registration');
-          if (reg && reg.eventDate) result.registeredAt = reg.eventDate;
-          result.status = result.registeredAt ? 'ok' : 'unknown';
-        }
-      } catch { result.status = 'error'; }
+  async function scanPageWithAi(url, pageData) {
+    if (!aiSettings.aiScanEnabled || !aiSettings.apiKey || !aiSettings.apiProvider) {
+      return { verdict: 'unknown', confidence: 0, reasons: ['AI scanning not configured'], summary: 'No API key set.', rating: 2, label: 'Suspicious' };
     }
-    result.checkedAt = new Date(Date.now()).toISOString();
-    await St.setRdapCacheEntry(domain, result);
-    return result;
-  }
-
-  function domainAgeDays(entry) {
-    if (!entry || entry.status !== 'ok' || !entry.registeredAt) return null;
-    return (Date.now() - new Date(entry.registeredAt).getTime()) / 86400000;
+    const model = aiSettings.aiModel || (C.PROVIDERS[aiSettings.apiProvider] && C.PROVIDERS[aiSettings.apiProvider].defaultModel);
+    const prompt = Ai.buildScanPrompt(pageData);
+    const result = await Ai.callAIApi(aiSettings.apiKey, aiSettings.apiProvider, model, prompt);
+    const rating = Ai.verdictToRating(result.verdict, result.confidence);
+    const label = Ai.verdictToLabel(rating);
+    return Object.assign({}, result, { rating, label });
   }
 
   async function buildScanResult(url, pageFacts) {
-    const domFacts = pageFacts && pageFacts.domFacts ? pageFacts.domFacts : Sg.domFactsFromHtml(pageFacts && pageFacts.html || '');
+    const domFacts = pageFacts && pageFacts.domFacts ? pageFacts.domFacts : { links: [], text: '' };
     const html = pageFacts && pageFacts.html ? pageFacts.html : '';
-    const analysis = An.analyzePage({ url, html, domFacts, blocklist });
-    const reviewSummary = pageFacts && pageFacts.reviewSummary;
-    if (domainAgeEnabled && rdapPermissionGranted) {
-      const rdap = await lookupRdap(analysis.domain);
-      const days = domainAgeDays(rdap);
-      if (days != null && days < C.YOUNG_DOMAIN_DAYS) {
-        analysis.signals.youngDomain = true;
-        analysis.score = Sc.scoreSignals(analysis.signals);
-      }
-    }
-    if (reviewSummary) {
-      analysis.review = reviewSummary;
-      analysis.trust = reviewSummary.trust;
-      if (reviewSummary.warning) {
-        analysis.signals.reviewWarning = true;
-        analysis.score = Sc.scoreSignals(analysis.signals);
-      }
-    }
+    const text = domFacts.text || html;
+    const links = domFacts.links || [];
+    let title = '';
+    try {
+      const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      if (m) title = m[1].replace(/<[^>]*>/g, '').trim();
+    } catch {}
+    const https = /^https:/i.test(url);
+    const pageData = { url, domain: NS.domain.getRegistrableDomain(url) || '', https, title, text: truncateText(text, 4000), links: links.slice(0, 50) };
+    const aiResult = await scanPageWithAi(url, pageData);
     const result = {
-      domain: analysis.domain, url, rating: analysis.score.rating, label: analysis.score.label,
-      points: analysis.score.points, reasons: analysis.score.reasons, trust: analysis.trust,
-      reviewSummary: analysis.review, productPage: analysis.productPage,
-      scannedAt: new Date(Date.now()).toISOString(),
+      domain: pageData.domain, url, rating: aiResult.rating, label: aiResult.label,
+      points: aiResult.rating, reasons: aiResult.reasons || [], trust: 'Unknown',
+      reviewSummary: null, productPage: false, scannedAt: new Date(Date.now()).toISOString(),
+      aiResult: aiResult,
     };
     await St.setLastResult({
       domain: result.domain, url: result.url, rating: result.rating, label: result.label,
@@ -110,6 +72,12 @@ globalThis.ScamShield = globalThis.ScamShield || {};
       scannedAt: result.scannedAt,
     });
     return result;
+  }
+
+  function truncateText(s, n) {
+    s = String(s || '');
+    if (s.length <= n) return s;
+    return s.slice(0, n) + '...';
   }
 
   async function onMessage(msg) {
@@ -120,25 +88,44 @@ globalThis.ScamShield = globalThis.ScamShield || {};
           const url = msg && msg.url;
           const domain = NS.domain.getRegistrableDomain(url);
           const entry = snapshotEntry(domain);
-          const scannable = Sg.isScannableUrl(url);
+          const scannable = NS.domain.isScannableUrl(url);
           return {
-            shouldScan: entry.visitCount < MAX_VISITS && !entry.skipped && scannable,
+            shouldScan: entry.visitCount < MAX_VISITS && !entry.skipped && scannable && aiSettings.aiScanEnabled,
             visitCount: entry.visitCount, skipped: entry.skipped,
-            settings: { domainAgeEnabled },
+            settings: { aiScanEnabled: aiSettings.aiScanEnabled, apiConfigured: Boolean(aiSettings.apiKey) },
           };
         }
         case M.SCAN_PAGE: return await buildScanResult(msg.url, msg.pageFacts || {});
+        case M.SCAN_PAGE_WITH_AI: return await buildScanResult(msg.url, msg.pageFacts || {});
         case M.GET_LAST_RESULT: return await St.getLastResult();
-        case M.SET_DOMAIN_AGE_ENABLED: {
-          const enabled = Boolean(msg && msg.enabled);
-          let granted = false;
-          if (enabled) {
-            try { granted = await browser.permissions.request({ origins: ['https://*/*'] }); } catch { granted = false; }
-            if (granted) { domainAgeEnabled = true; rdapPermissionGranted = true; await St.setSettings({ domainAgeEnabled: true }); }
-          } else {
-            domainAgeEnabled = false; rdapPermissionGranted = false; await St.setSettings({ domainAgeEnabled: false });
-          }
-          return { ok: true, permissionGranted: granted };
+        case M.GET_AI_SETTINGS: return aiSettings;
+        case M.SET_API_KEY: {
+          await St.setApiKey(msg && msg.key);
+          await refreshSnapshot();
+          return { ok: true };
+        }
+        case M.SET_API_PROVIDER: {
+          await St.setApiProvider(msg && msg.provider);
+          await refreshSnapshot();
+          return { ok: true };
+        }
+        case M.SET_AI_MODEL: {
+          await St.setAiModel(msg && msg.model);
+          await refreshSnapshot();
+          return { ok: true };
+        }
+        case M.SET_AI_SCAN_ENABLED: {
+          await St.setAiScanEnabled(!!(msg && msg.enabled));
+          await refreshSnapshot();
+          return { ok: true };
+        }
+        case M.TEST_API_KEY: {
+          try {
+            const prov = C.PROVIDERS[msg && msg.provider];
+            const model = msg && msg.model || (prov && prov.defaultModel);
+            const test = await Ai.callAIApi(msg && msg.key, msg && msg.provider, model, 'Say "ok" if you can read this.');
+            return { ok: true, response: test.summary || test.raw || '' };
+          } catch (e) { return { ok: false, error: e.message }; }
         }
         case M.RESET_VISITS:
           await St.resetVisits();
@@ -164,7 +151,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   async function onNavigationCompleted(details) {
     if (details.frameId !== 0) return;
     const url = details.url;
-    if (!Sg.isScannableUrl(url)) return;
+    if (!NS.domain.isScannableUrl(url)) return;
     const domain = NS.domain.getRegistrableDomain(url);
     if (!domain) return;
     try {
@@ -175,69 +162,12 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     } catch { /* fail open */ }
   }
 
-  function domFactsFromHtmlForBlocking(html) {
-    return Sg.domFactsFromHtml(html);
-  }
-
-  async function onBeforeRequest(details) {
-    if (!browser.webRequest || !browser.webRequest.filterResponseData) return;
-    if (details.type !== 'main_frame') return;
-    const url = details.url;
-    if (!Sg.isScannableUrl(url)) return;
-    const domain = NS.domain.getRegistrableDomain(url);
-    if (!(await shouldScanDomain(domain))) return;
-    let filter;
-    try { filter = browser.webRequest.filterResponseData(details.requestId); } catch { return; }
-    const chunks = [];
-    const done = new Promise((resolve) => { filter.onstop = resolve; });
-    filter.ondata = (event) => { if (event.data) chunks.push(event.data); };
-    await done;
-    try {
-      let html = '';
-      const decoder = new TextDecoder();
-      for (const c of chunks) html += decoder.decode(c, { stream: true });
-      html += decoder.decode();
-      const analysis = An.analyzePage({ url, html, domFacts: Sg.domFactsFromHtml(html), blocklist });
-      if (domainAgeEnabled && rdapPermissionGranted) {
-        const rdap = await lookupRdap(analysis.domain);
-        const days = domainAgeDays(rdap);
-        if (days != null && days < C.YOUNG_DOMAIN_DAYS) {
-          analysis.signals.youngDomain = true;
-          analysis.score = Sc.scoreSignals(analysis.signals);
-        }
-      }
-      if (analysis.score.rating >= 2) {
-        const result = {
-          domain: analysis.domain, url, rating: analysis.score.rating, label: analysis.score.label,
-          points: analysis.score.points, reasons: analysis.score.reasons, trust: analysis.trust,
-          reviewSummary: null, productPage: analysis.productPage,
-          scannedAt: new Date(Date.now()).toISOString(),
-        };
-        const warningUrl = browser.runtime.getURL('warning/warning.html') + '#' + encodeURIComponent(JSON.stringify(result));
-        filter.redirectTo(warningUrl);
-      } else {
-        const encoder = new TextEncoder();
-        const original = new Uint8Array(chunks.reduce((acc, c) => acc.concat(Array.from(c)), []));
-        filter.write(original);
-        filter.end();
-      }
-    } catch { /* fail open */ }
-    try { filter.disconnect(); } catch {}
-  }
-
   function init() {
     refreshSnapshot();
-    loadBlocklist();
     browser.storage.onChanged.addListener(refreshSnapshot);
     browser.runtime.onMessage.addListener(onMessage);
     browser.webNavigation.onCompleted.addListener(onNavigationCompleted);
-    if (browser.webRequest && browser.webRequest.filterResponseData) {
-      browser.webRequest.onBeforeRequest.addListener(onBeforeRequest, {
-        urls: ['<all_urls>'], types: ['main_frame'],
-        extraInfoSpec: ['blocking'],
-      });
-    }
   }
 
-  NS.background = { init, lookupRdap, buildScanResult };
+  NS.background = { init, scanPageWithAi, buildScanResult };
 })(globalThis.ScamShield = globalThis.ScamShield || {});

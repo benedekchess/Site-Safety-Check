@@ -16,12 +16,9 @@ const SHARED = [
   'src/shared/storage.js',
   'src/shared/messages.js',
   'src/shared/i18n-text.js',
-  'src/shared/scoring.js',
-  'src/shared/review.js',
-  'src/shared/signals.js',
-  'src/shared/analyze.js',
+  'src/shared/ai.js',
 ];
-const POPUP_SHARED = SHARED.slice(0, 7); // constants, domain, storage, messages, i18n-text, scoring, review
+const POPUP_SHARED = SHARED.slice(0, 6); // constants, domain, storage, messages, i18n-text, ai
 
 function resolve(p) { return String(p).startsWith('/') ? p : path.join(ROOT, p); }
 function read(p) { return fs.readFileSync(resolve(p), 'utf8'); }
@@ -63,7 +60,6 @@ const REQUIRED_FILES = [
   'content/content-script.js',
   'popup/popup.html',
   'icons/icon-128.png',
-  'data/blocklist.json',
 ];
 
 function verifyPackage(target, distRoot, zipPath) {

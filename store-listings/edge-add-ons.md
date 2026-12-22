@@ -4,25 +4,29 @@
 Site Safety Check
 
 ## Short description
-Warns you about suspicious websites before you interact with them.
+Warns you about suspicious websites using AI-powered safety scanning.
 
 ## Long description
-Site Safety Check scores websites using local-only heuristics and shows a warning when a page looks suspicious. No analytics, no telemetry, no Google scraping. Optional domain-age lookup via RDAP (off by default). Works on Chrome, Edge, and Brave.
+Site Safety Check scans websites with your own AI provider key (Groq, Google Gemini, or OpenAI) and shows a warning modal when a page looks suspicious. The extension has no local heuristics — no blocklist, no lookalike detection, no pressure-language checks, and no RDAP domain-age lookups.
+
+Setup is one step: paste your API key in the popup and choose your provider. Each page is analyzed by sending its URL, domain, title, visible text, and links to your chosen AI provider, which returns a safety verdict. A warning modal appears on suspicious pages with skip/reset options. Your API key and scan results are stored locally in the browser; page content is sent only to your AI provider. No analytics or telemetry from the extension itself.
+
+Works on Chrome, Edge, and Brave. Version 0.2.0.
 
 ## Category
 Security & privacy
 
 ## Permissions justification
-- storage: keep visit counts, skip list, settings, and cached results locally.
-- tabs: open a new tab for "Search Google reviews".
-- webNavigation: count top-level navigations per domain so known sites aren't re-scanned.
-- optional_host_permissions https://*/*: declared but not granted by default; only used when you enable domain age, to query rdap.org.
+- storage: API key, settings, and scan results kept locally in browser storage.local.
+- tabs: open new tabs from the popup.
+- webNavigation: count visits per domain so known sites aren't re-scanned.
+- optional_host_permissions https://*/*: AI API calls to your chosen provider (Groq, Google, OpenAI). Not granted by default; only used for scanning pages you visit.
 
 ## Privacy summary
-All data is stored locally in your browser. The only optional network call is the RDAP domain-age lookup (rdap.org) when you enable it. Same-site review pages are read from the website's own domain only.
+API key and scan results are stored locally in browser storage.local. Page content (URL, domain, title, visible text, links) is sent to your chosen AI provider for analysis. The provider's privacy policy applies. No analytics or telemetry from the extension itself.
 
 ## Testing notes
-Load the unpacked `dist/chromium` folder in Edge developer mode. Verify no shield on known-safe/repeat pages, a warning on newly visited suspicious pages, and skip/reset behavior in the popup.
+Load the unpacked `dist/chromium` folder in Edge developer mode. Verify the API key setup screen in the popup, a warning modal on newly visited suspicious pages, and skip/reset behavior. Confirm no blocking occurs on pages you choose to skip.
 
 ## Assets needed
 - Icons: 16/32/48/128 PNG (in `icons/`).

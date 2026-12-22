@@ -1,5 +1,6 @@
-#ss-root { font-family: sans-serif; color: #1a1a1a; font-size: 13px; padding: 12px; width: 320px; }
-#ss-root h2 { margin: 0 0 8px; font-size: 16px; }
+#ss-root { font-family: sans-serif; color: #1a1a1a; font-size: 13px; padding: 12px; width: 340px; }
+#ss-root h2 { margin: 0 0 10px; font-size: 16px; }
+#ss-root h3 { margin: 0 0 6px; font-size: 14px; }
 #ss-root .section { margin-bottom: 12px; border-bottom: 1px solid #e0e0e0; padding-bottom: 8px; }
 #ss-root .section:last-child { border-bottom: none; }
 #ss-root .badge { display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;}
@@ -14,3 +15,4 @@
 #ss-root .skip-remove{background:#b00020;color:#fff;padding:2px 6px;font-size:11px;}
 #ss-root .status{margin-top:6px;font-size:12px;color:#2e7d32;}
 #ss-root .empty{color:#666;font-style:italic;}
+#ss-root input[type="text"],#ss-root input[type="password"],#ss-root select{width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box;}

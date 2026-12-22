@@ -7,6 +7,10 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     settings: 'settings',
     rdapCache: 'rdapCache',
     lastResult: 'lastResult',
+    apiKey: 'apiKey',
+    apiProvider: 'apiProvider',
+    aiModel: 'aiModel',
+    aiScanEnabled: 'aiScanEnabled',
   };
   function browserStorage() {
     return (globalThis.browser && globalThis.browser.storage && globalThis.browser.storage.local) || null;
@@ -95,9 +99,50 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     await localSet(KEYS.rdapCache, next);
     return { ok: true };
   }
+  async function getApiKey() {
+    const data = await localGet(KEYS.apiKey);
+    return data[KEYS.apiKey] || null;
+  }
+  async function setApiKey(key) {
+    await localSet(KEYS.apiKey, key || null);
+    return { ok: true };
+  }
+  async function getApiProvider() {
+    const data = await localGet(KEYS.apiProvider);
+    return data[KEYS.apiProvider] || null;
+  }
+  async function setApiProvider(provider) {
+    await localSet(KEYS.apiProvider, provider || null);
+    return { ok: true };
+  }
+  async function getAiModel() {
+    const data = await localGet(KEYS.aiModel);
+    return data[KEYS.aiModel] || null;
+  }
+  async function setAiModel(model) {
+    await localSet(KEYS.aiModel, model || null);
+    return { ok: true };
+  }
+  async function getAiScanEnabled() {
+    const data = await localGet(KEYS.aiScanEnabled);
+    const v = data[KEYS.aiScanEnabled];
+    return v !== undefined ? Boolean(v) : false;
+  }
+  async function setAiScanEnabled(enabled) {
+    await localSet(KEYS.aiScanEnabled, Boolean(enabled));
+    return { ok: true };
+  }
+  async function getAiSettings() {
+    const [key, provider, model, enabled] = await Promise.all([
+      getApiKey(), getApiProvider(), getAiModel(), getAiScanEnabled(),
+    ]);
+    return { apiKey: key, apiProvider: provider, aiModel: model, aiScanEnabled: enabled };
+  }
   NS.storage = {
     KEYS, localGet, localSet, getSettings, setSettings, getVisitCounts, incrementVisit,
     getVisitCount, getSkipDomains, isSkipped, addSkip, removeSkip, listSkipDomains,
     resetVisits, getLastResult, setLastResult, getRdapCache, setRdapCacheEntry,
+    getApiKey, setApiKey, getApiProvider, setApiProvider, getAiModel, setAiModel,
+    getAiScanEnabled, setAiScanEnabled, getAiSettings,
   };
 })(globalThis.ScamShield = globalThis.ScamShield || {});
