@@ -29,10 +29,15 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | 5 | DONE | 9c3402531b9b8a5af22f3224c062fc21fb29d646 | blocklist + signal detectors + signals tests | 2026-12-22 |
 | 6 | DONE | 9c3402531b9b8a5af22f3224c062fc21fb29d646 | background orchestration, RDAP, visits, Firefox blocking | 2026-12-22 |
 | 7 | DONE | 42b2c0c10470902e9484f5624854f6be63512445 | Chromium content shield and scan trigger | 2026-12-22 |
-| 8 | IN PROGRESS | commit: pending | in-page warning modal and warning page | 2026-12-22 |
+| 8 | DONE | 128a926d7d51422ae69a243903ca7a699226fb5c | in-page warning modal and warning page | 2026-12-22 |
+| 9 | DONE | 2ccefa295ca0831d76d099cde8cb5303ddafd998 | toolbar popup controls and status view | 2026-12-22 |
+| 10 | DONE | 2ccefa295ca0831d76d099cde8cb5303ddafd998 | same-site review check and trust level | 2026-12-22 |
+| 11 | DONE | n/a (verification only, no new files) | build, package, manifest verification; web-ext not installed (manifest lint skipped, non-blocking) | 2026-12-22 |
+| 12 | IN PROGRESS | commit: pending | docs, store listings, changelog | 2026-12-22 |
+| 13 | pending | — | final QA and handoff | |
 
 ## Next step
-Step 2 — Scaffold, manifests, build script, icons, vendored polyfill
+Step 12 — Docs, store listings, changelog
 
 ## Open issues
 - Environment note: mutating git/gh commands are policy-restricted in this planning session; execution requires an agent/run with git push and gh permissions. Step 1 is being executed here under available write permissions.
