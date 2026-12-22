@@ -61,5 +61,23 @@ globalThis.ScamShield = globalThis.ScamShield || {};
       : 'Checked ' + oneStar + ' one-star and ' + twoStar + ' two-star reviews.';
     return { total, oneStar, twoStar, complaints, complaintRate, trust, warning, summary, reviews: classified };
   }
-  NS.review = { classifyReviewText, summarizeReviews, NON_DELIVERY, MISMATCH, TARGET_ONE_STAR, TARGET_TWO_STAR };
+  async function fetchReviewSnippets(urls, budgetMs) {
+    var out = [];
+    var deadline = Date.now() + Math.max(0, budgetMs);
+    var cap = TARGET_ONE_STAR + TARGET_TWO_STAR;
+    for (var i = 0; i < urls.length && i < MAX_REVIEW_PAGES && out.length < cap && Date.now() < deadline; i++) {
+      try {
+        var controller = new AbortController();
+        var to = setTimeout(function () { controller.abort(); }, Math.min(3000, deadline - Date.now()));
+        var res = await fetch(urls[i], { credentials: 'same-origin', redirect: 'follow', signal: controller.signal });
+        clearTimeout(to);
+        if (!res.ok) continue;
+        var html = await res.text();
+        var snippets = NS.signals.extractReviewSnippets(html.slice(0, MAX_REVIEW_TEXT));
+        for (var j = 0; j < snippets.length && out.length < cap; j++) out.push(snippets[j]);
+      } catch { /* fail soft */ }
+    }
+    return out;
+  }
+  NS.review = { classifyReviewText, summarizeReviews, NON_DELIVERY, MISMATCH, TARGET_ONE_STAR, TARGET_TWO_STAR, fetchReviewSnippets };
 })(globalThis.ScamShield = globalThis.ScamShield || {});
