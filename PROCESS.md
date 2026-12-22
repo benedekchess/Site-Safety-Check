@@ -33,18 +33,20 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | 9 | DONE | 2ccefa295ca0831d76d099cde8cb5303ddafd998 | toolbar popup controls and status view | 2026-12-22 |
 | 10 | DONE | 2ccefa295ca0831d76d099cde8cb5303ddafd998 | same-site review check and trust level | 2026-12-22 |
 | 11 | DONE | n/a (verification only, no new files) | build, package, manifest verification; web-ext not installed (manifest lint skipped, non-blocking) | 2026-12-22 |
-| 12 | IN PROGRESS | commit: pending | docs, store listings, changelog | 2026-12-22 |
-| 13 | pending | — | final QA and handoff | |
+| 12 | DONE | d293b9fef25d04799c54a0def37e6aa9bbb7a8e8 | docs, store listings, changelog | 2026-12-22 |
+| 13 | IN PROGRESS | commit: pending | final QA and handoff | 2026-12-22 |
 
 ## Next step
-Step 12 — Docs, store listings, changelog
+Manual: add screenshots, load unpacked for smoke test, submit to stores per README (manual, no submission).
 
 ## Open issues
-- Environment note: mutating git/gh commands are policy-restricted in this planning session; execution requires an agent/run with git push and gh permissions. Step 1 is being executed here under available write permissions.
-- Tests: N/A - bootstrap (node --test not yet applicable).
-- Node version recorded below.
+- Registrable-domain accuracy without a full public-suffix list; rare country-code suffixes may be over/under-counted. Acceptable for MVP; can swap to a full PSL later.
+- Firefox MV3 blocking support varies by version; targets modern Firefox (strict_min_version 109).
+- RDAP optional_host_permissions https://*/* is broader than needed but is only requested on opt-in; README justifies it.
+- Review-page discovery is heuristic and may miss site-specific review widgets; fails soft and reports actual counts.
+- Screenshots and store submission are manual (not performed here).
 
 ## Environment
 - node --version: v22.23.4
 - gh auth: logged in as benedekchess (repo scope)
-- Repo: https://github.com/benedekchess/ScamShield (remote origin/main exists, initial commit 9ba66f4)
+- Repo: https://github.com/benedekchess/ScamShield
