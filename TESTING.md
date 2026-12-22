@@ -49,6 +49,23 @@ Expected output: all suites pass (currently 40 tests, 0 failures). Run before ma
 3. Select `dist/scamshield-firefox.zip` (or unzip `dist/firefox` and load that folder).
 4. The add-on lasts until Firefox is restarted.
 
+## Troubleshooting
+
+### "Manifest file is missing or unreadable"
+
+The browser requires the selected folder to contain `manifest.json` directly. This happens when a parent folder is selected, when a folder contains only `manifest.chromium.json`, or when the zip was not extracted.
+
+- Correct Chromium folder: the extracted package folder (e.g. `scamshield-chromium/`) or `dist/chromium` after `npm run build`.
+- Incorrect: the repo root, the parent of the extracted folder, the folder containing the `.zip`, or a folder with only `manifest.chromium.json`.
+
+Preflight check:
+
+```sh
+test -f /path/to/extension/manifest.json && echo "manifest ok"
+```
+
+`npm run build` verifies each package before finishing: it checks the extracted folder and zip for `manifest.json` and required files, and checks the Chromium `service_worker` or Firefox `background.scripts` + Gecko ID. A missing or malformed package fails the build. `dist/` is gitignored, so a fresh clone must run `npm run build` before loading `dist/chromium`.
+
 ## 5. Manual test scenarios
 
 | # | Scenario | Steps | Expected result |

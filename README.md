@@ -47,7 +47,9 @@ Pre-built packages are in `extension files/`:
 3. Click **Load Temporary Add-on...** and select `extension files/scamshield-firefox.zip` directly (Firefox loads the zip without extracting).
 4. The temporary add-on lasts until you restart Firefox. For a persistent install, sign and submit via addons.mozilla.org (see Publishing below).
 
-To rebuild the packages from source: `npm run build`, which writes the same zips to `extension files/`.
+**If Brave/Chrome says "Manifest file is missing or unreadable":** the folder you selected must directly contain `manifest.json`. Select the folder you get after unzipping the package (e.g. `scamshield-chromium/`), not the folder containing the zip, not the repo root, and not a folder that only contains `manifest.chromium.json`. After `npm run build`, select `dist/chromium`. Check with `test -f <folder>/manifest.json`.
+
+To rebuild the packages from source: `npm run build`, which writes the same zips to `extension files/` and verifies each package (manifest at the zip root, required files, and target-specific manifest fields) before finishing.
 
 ## How to use
 

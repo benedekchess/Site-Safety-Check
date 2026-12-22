@@ -57,6 +57,34 @@ function rmdir(p) {
   fs.rmdirSync(p);
 }
 
+const REQUIRED_FILES = [
+  'manifest.json',
+  'background/service-worker.js',
+  'content/content-script.js',
+  'popup/popup.html',
+  'icons/icon-128.png',
+  'data/blocklist.json',
+];
+
+function verifyPackage(target, distRoot, zipPath) {
+  for (const rel of REQUIRED_FILES) {
+    if (!fs.existsSync(path.join(distRoot, rel))) throw new Error(`${target} build is missing ${rel}`);
+  }
+  const manifest = JSON.parse(fs.readFileSync(path.join(distRoot, 'manifest.json'), 'utf8'));
+  if (target === 'chromium') {
+    if (!manifest.background?.service_worker) throw new Error('Chromium manifest is missing background.service_worker');
+  } else if (target === 'firefox') {
+    if (!manifest.background?.scripts?.length) throw new Error('Firefox manifest is missing background.scripts');
+    if (!manifest.browser_specific_settings?.gecko?.id) throw new Error('Firefox manifest is missing browser_specific_settings.gecko.id');
+  }
+  const entries = execSync(`unzip -Z1 "${zipPath}"`, { encoding: 'utf8' })
+    .split('\n').map((e) => e.replace(/^\.\//, '')).filter(Boolean);
+  if (!entries.includes('manifest.json')) throw new Error(`${zipPath} must contain manifest.json at the zip root`);
+  for (const rel of REQUIRED_FILES) {
+    if (!entries.includes(rel)) throw new Error(`${zipPath} is missing ${rel}`);
+  }
+}
+
 function zipDir(dir, zipPath) {
   execSync(`zip -r -X -9 "${zipPath}" .`, { cwd: dir, stdio: 'pipe' });
 }
@@ -82,6 +110,8 @@ function zipDir(dir, zipPath) {
 
     zipDir(distRoot, path.join(DIST, `scamshield-${t}.zip`));
     fs.copyFileSync(path.join(DIST, `scamshield-${t}.zip`), path.join(EXTENSION_FILES, `scamshield-${t}.zip`));
+    verifyPackage(t, distRoot, path.join(EXTENSION_FILES, `scamshield-${t}.zip`));
+    console.log('verified ' + t + ' package');
   }
   console.log('build ok');
 })().catch((err) => { console.error(err); process.exit(1); });
