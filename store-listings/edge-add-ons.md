@@ -20,7 +20,7 @@ Security & privacy
 - storage: API key, settings, and scan results kept locally in browser storage.local.
 - tabs: open new tabs from the popup.
 - webNavigation: count visits per domain so known sites aren't re-scanned.
-- optional_host_permissions https://*/*: AI API calls to your chosen provider (Groq, Google, OpenAI). Not granted by default; only used for scanning pages you visit.
+- host_permissions https://api.groq.com/*, https://generativelanguage.googleapis.com/*, https://api.openai.com/*: AI API calls to your chosen provider (Groq, Google, OpenAI). Only these API hosts are accessed; nothing else.
 
 ## Privacy summary
 API key and scan results are stored locally in browser storage.local. Page content (URL, domain, title, visible text, links) is sent to your chosen AI provider for analysis. The provider's privacy policy applies. No analytics or telemetry from the extension itself.

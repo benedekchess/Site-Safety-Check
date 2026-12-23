@@ -60,7 +60,7 @@ Prebuilt packages are in `extension files/`:
 - `storage`: persist visit counts, skip list, settings, API key/provider/model, and last scan result locally.
 - `tabs`: extension messaging support.
 - `webNavigation`: count top-level navigations per domain so known sites (5+ visits) aren't re-scanned.
-- `optional_host_permissions: https://*/*`: declared but not granted by default; requested at runtime to reach AI provider endpoints for scanning. Not used for anything else.
+- `host_permissions`: `https://api.groq.com/*`, `https://generativelanguage.googleapis.com/*`, `https://api.openai.com/*` — required so the background service worker can reach the AI provider endpoints for scanning. Nothing else is accessed.
 
 ## Limitations
 

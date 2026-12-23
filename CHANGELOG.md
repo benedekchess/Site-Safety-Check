@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 — Fix AI API access (host permissions) and error detail
+
+- Fixed a systemic blocker: the extension had no host permissions for the AI API hosts and never requested them, so the background service worker could not reach Groq/Google/OpenAI at all — every key failed at the network level regardless of validity. Added required `host_permissions` for the three API hosts (removed the broad optional `https://*/*`).
+- Improved error surfacing: API failures now include the provider's HTTP status and error message (e.g. "AI API error: 401 — Invalid API key"), and network failures (missing permission/CORS) are reported distinctly.
+
 ## 0.3.1 — Fix API key recognition
 
 - Fixed popup "Test key"/"Save API key" not working on a saved key: the key field was readonly and showed a mask, so the buttons rejected it. The field is now editable (prefilled with the mask), "Test key" validates the stored key when the field is untouched, and "Save API key" can replace it.

@@ -138,3 +138,33 @@ test('provider config: Groq/OpenAI chat bodies pass messages through and include
   assert.strictEqual(o.model, 'gpt-4o-mini');
   assert.deepStrictEqual(o.messages, messages);
 });
+
+function loadWithFetch(fetchImpl) {
+  const sandbox = { console, URL, AbortController, setTimeout, clearTimeout, fetch: fetchImpl };
+  vm.createContext(sandbox);
+  for (const name of ['constants', 'ai']) {
+    const file = path.join(process.cwd(), 'src', 'shared', name + '.js');
+    vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox);
+  }
+  return sandbox.ScamShield;
+}
+
+test('ai.callAIApi surfaces provider error status and message', async () => {
+  const NS = loadWithFetch(async () => ({
+    ok: false,
+    status: 401,
+    text: () => Promise.resolve(JSON.stringify({ error: { message: 'Invalid API key' } })),
+  }));
+  await assert.rejects(
+    () => NS.ai.callAIApi('bad-key', 'groq', 'm', 'p'),
+    /AI scan failed: AI API error: 401 .* Invalid API key/,
+  );
+});
+
+test('ai.callAIApi wraps network failures (e.g. missing host permission / CORS)', async () => {
+  const NS = loadWithFetch(async () => { throw new TypeError('Failed to fetch'); });
+  await assert.rejects(
+    () => NS.ai.callAIApi('k', 'groq', 'm', 'p'),
+    /AI scan failed: Failed to fetch/,
+  );
+});

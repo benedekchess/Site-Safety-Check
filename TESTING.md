@@ -123,7 +123,7 @@ test -f /path/to/extension/manifest.json && echo "manifest ok"
 - **AI scanning only when enabled:** No AI API call is made unless an API key is saved, a provider is selected, and **Enable AI scanning** is checked.
 - **Network calls to AI provider only:** Network traffic goes only to the configured AI provider endpoint (Groq/Google/OpenAI); RDAP is optional and permission-gated, with no other external calls.
 - **No inline scripts:** All JavaScript lives in `.js` files; HTML loads scripts only by `src`.
-- **Permissions:** The extension requests `storage`, `tabs`, and `webNavigation`. `optional_host_permissions: https://*/*` is declared but not granted by default — only used when you enable domain age (RDAP lookup). Firefox no longer uses `webRequest` or `webRequestBlocking`.
+- **Permissions:** The extension requests `storage`, `tabs`, and `webNavigation`, and `host_permissions` for the three AI API hosts (api.groq.com, generativelanguage.googleapis.com, api.openai.com) so the background can reach the provider. No other hosts are accessed. Firefox no longer uses `webRequest` or `webRequestBlocking`.
 
 ## Reset state between tests
 

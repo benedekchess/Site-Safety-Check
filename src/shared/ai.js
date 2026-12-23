@@ -49,7 +49,16 @@ globalThis.ScamShield = globalThis.ScamShield || {};
       signal: controller.signal,
     }).then(function (res) {
       clearTimeout(timeout);
-      if (!res.ok) throw new Error('AI API error: ' + res.status);
+      if (!res.ok) {
+        return res.text().then(function (txt) {
+          var detail = '';
+          try {
+            var j = JSON.parse(txt);
+            detail = (j.error && (j.error.message || j.error)) || j.message || '';
+          } catch (e) { detail = String(txt || '').slice(0, 200); }
+          throw new Error('AI API error: ' + res.status + (detail ? ' — ' + detail : ''));
+        });
+      }
       return res.json();
     }).then(function (json) {
       const text = prov.extractText(json);
