@@ -42,6 +42,7 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 |------|--------|--------|-----------------|------|
 | AI-based detection redesign | DONE | AI redesign commits | Replaced local-heuristic scoring with AI-powered scanning via user-configured API key; providers: Groq, Google, OpenAI; popup API key setup; removed blocklist/lookalike/pressure/discount/review/RDAP logic; removed Firefox webRequestBlocking; 16 tests pass | 2026-12-22 |
 | First-run setup window integration | DONE | this commit | Added setup window (setup.html/css/js), auto-open on install via onInstalled, OPEN_SETUP message + popup button; build REQUIRED_FILES includes setup files; manifests v0.3.0; docs updated; both packages verified, 16 tests pass; user test folder refreshed | 2026-12-23 |
+| Fix API key recognition (0.3.1) | DONE | this commit | Popup key field now editable (was readonly mask) so Test/Save work on a saved key and can replace it; popup always shows key field; Google provider fixed to x-goog-api-key header + per-model endpoint + systemInstruction; added missing SET_DOMAIN_AGE_ENABLED background handler; 19 tests pass incl. new provider-config regression tests | 2026-12-23 |
 
 ## Open issues
 - AI scanning accuracy depends on the provider and model; false positives/negatives possible.

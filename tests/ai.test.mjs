@@ -103,3 +103,38 @@ test('storage functions fail open without browser', async (t) => {
   const resetRes = await storage.resetVisits();
   assert.strictEqual(resetRes.ok, true);
 });
+
+test('provider config: Groq/OpenAI use Bearer auth, Google uses x-goog-api-key', (t) => {
+  const { PROVIDERS } = constants;
+  assert.strictEqual(PROVIDERS.groq.headers('gk').Authorization, 'Bearer gk');
+  assert.strictEqual(PROVIDERS.openai.headers('ok').Authorization, 'Bearer ok');
+  assert.strictEqual(PROVIDERS.google.headers('gk')['x-goog-api-key'], 'gk');
+  assert.strictEqual(PROVIDERS.google.headers('gk').Authorization, undefined);
+});
+
+test('provider config: Google endpoint is model-aware and body keeps the system instruction', (t) => {
+  const { PROVIDERS } = constants;
+  assert.strictEqual(
+    PROVIDERS.google.endpoint('gemini-1.5-flash'),
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+  );
+  const messages = [
+    { role: 'system', content: 'SYS' },
+    { role: 'user', content: 'USER' },
+  ];
+  const body = PROVIDERS.google.body('gk', 'gemini-1.5-flash', messages);
+  assert.strictEqual(body.systemInstruction.parts[0].text, 'SYS');
+  assert.strictEqual(body.contents[0].parts[0].text, 'USER');
+  assert.strictEqual(body.model, undefined);
+});
+
+test('provider config: Groq/OpenAI chat bodies pass messages through and include the model', (t) => {
+  const { PROVIDERS } = constants;
+  const messages = [{ role: 'system', content: 'SYS' }, { role: 'user', content: 'USER' }];
+  const g = PROVIDERS.groq.body('gk', 'llama-3.3-70b-versatile', messages);
+  assert.strictEqual(g.model, 'llama-3.3-70b-versatile');
+  assert.deepStrictEqual(g.messages, messages);
+  const o = PROVIDERS.openai.body('ok', 'gpt-4o-mini', messages);
+  assert.strictEqual(o.model, 'gpt-4o-mini');
+  assert.deepStrictEqual(o.messages, messages);
+});

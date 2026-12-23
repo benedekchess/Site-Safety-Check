@@ -14,7 +14,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
       name: 'Groq',
       endpoint: 'https://api.groq.com/openai/v1/chat/completions',
       defaultModel: 'llama-3.3-70b-versatile',
-      authHeader: (key) => 'Bearer ' + key,
+      headers: (key) => ({ 'Authorization': 'Bearer ' + key }),
       body: (key, model, messages) => ({
         model: model,
         messages: messages,
@@ -27,12 +27,16 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     },
     google: {
       name: 'Google',
-      endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+      // Gemini generateContent authenticates an API key with x-goog-api-key (not Bearer),
+      // and the model lives in the path, so build the endpoint per model.
+      endpoint: (model) => 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
       defaultModel: 'gemini-1.5-flash',
-      authHeader: (key) => 'Bearer ' + key,
+      headers: (key) => ({ 'x-goog-api-key': key }),
       body: (key, model, messages) => {
-        const userText = messages.map((m) => m.role === 'user' ? m.content : '').join('\n');
+        const sys = messages.find((m) => m.role === 'system');
+        const userText = messages.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
         return {
+          systemInstruction: sys ? { parts: [{ text: sys.content }] } : undefined,
           contents: [{ parts: [{ text: userText }] }],
           generationConfig: { temperature: 0.2, maxOutputTokens: 1000 },
         };
@@ -45,7 +49,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
       name: 'OpenAI',
       endpoint: 'https://api.openai.com/v1/chat/completions',
       defaultModel: 'gpt-4o-mini',
-      authHeader: (key) => 'Bearer ' + key,
+      headers: (key) => ({ 'Authorization': 'Bearer ' + key }),
       body: (key, model, messages) => ({
         model: model,
         messages: messages,

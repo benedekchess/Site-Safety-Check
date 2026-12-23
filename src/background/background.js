@@ -120,6 +120,11 @@ globalThis.ScamShield = globalThis.ScamShield || {};
           await refreshSnapshot();
           return { ok: true };
         }
+        case M.SET_DOMAIN_AGE_ENABLED: {
+          await St.setSettings({ domainAgeEnabled: !!(msg && msg.enabled) });
+          await refreshSnapshot();
+          return { ok: true };
+        }
         case M.TEST_API_KEY: {
           try {
             const prov = C.PROVIDERS[msg && msg.provider];

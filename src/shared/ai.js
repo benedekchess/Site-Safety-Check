@@ -30,7 +30,11 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   function callAIApi(apiKey, providerId, model, prompt) {
     const prov = PROVIDERS[providerId];
     if (!prov) throw new Error('Unknown provider: ' + providerId);
-    const endpoint = prov.endpoint;
+    const endpoint = typeof prov.endpoint === 'function' ? prov.endpoint(model) : prov.endpoint;
+    const headers = Object.assign(
+      { 'Content-Type': 'application/json' },
+      prov.headers ? prov.headers(apiKey) : { Authorization: 'Bearer ' + apiKey },
+    );
     const messages = [
       { role: 'system', content: C.AI_SYSTEM_PROMPT || 'You are a website safety analyst.' },
       { role: 'user', content: prompt },
@@ -40,10 +44,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     const timeout = setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
     return fetch(endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': prov.authHeader(apiKey),
-      },
+      headers: headers,
       body: JSON.stringify(body),
       signal: controller.signal,
     }).then(function (res) {

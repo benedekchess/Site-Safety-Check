@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 — Fix API key recognition
+
+- Fixed popup "Test key"/"Save API key" not working on a saved key: the key field was readonly and showed a mask, so the buttons rejected it. The field is now editable (prefilled with the mask), "Test key" validates the stored key when the field is untouched, and "Save API key" can replace it.
+- Fixed the popup having no key field when no key was configured (it only offered "Open setup window"); it now always shows the key field.
+- Fixed the Google/Gemini provider: it now sends the key in the `x-goog-api-key` header (was `Authorization: Bearer`, which the Gemini API rejects) and builds the endpoint per model.
+- Fixed the Google provider dropping the system prompt; the safety/JSON instruction is now passed via `systemInstruction`.
+- Fixed the popup "Check domain age" toggle not persisting (background was missing the `SET_DOMAIN_AGE_ENABLED` handler).
+
 ## 0.3.0 — First-run setup window
 
 - Added `setup/setup.html` and `setup/setup.js`: a dedicated setup window that opens automatically when the extension is first installed (`runtime.onInstalled` reason `install`)

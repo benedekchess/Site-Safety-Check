@@ -2,6 +2,7 @@
   'use strict';
   var browser = globalThis.browser;
   var root = document.getElementById('ss-root');
+  var MASK = '••••••••';
 
   function escapeText(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -46,29 +47,28 @@
 
   function renderApiKeySection(ai) {
     var key = ai.apiKey || '';
-    var masked = key ? '••••••••' : '';
+    var hasKey = Boolean(key);
     var provider = ai.apiProvider || 'groq';
     var model = ai.aiModel || '';
     var enabled = ai.aiScanEnabled !== false;
     var parts = [];
     parts.push('<div class="section"><h3 style="margin:0 0 6px;font-size:14px">AI API Key</h3>');
-    if (!key) {
-      parts.push('<div style="font-size:12px;color:#666;margin-bottom:6px">No API key configured. Set up AI scanning to start scanning websites.</div>');
-      parts.push('<div style="margin-top:4px"><button id="ss-open-setup" class="primary">Open setup window</button></div>');
-    } else {
-      parts.push('<label style="display:block;font-size:12px;margin-bottom:2px">API key</label>');
-      parts.push('<input type="password" id="ss-api-key" placeholder="sk-…" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + masked + '" readonly>');
-      parts.push('<div style="font-size:11px;color:#666;margin-top:4px">Key is set.</div>');
-      parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Provider</label>');
-      parts.push('<select id="ss-provider" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;">' + providerOptions(provider) + '</select>');
-      parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Model</label>');
-      parts.push('<input type="text" id="ss-model" placeholder="default model" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + escapeText(model) + '">');
-      parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px"><input type="checkbox" id="ss-ai-enabled" ' + (enabled ? 'checked' : '') + '> Enable AI scanning</label>');
-      parts.push('<div style="font-size:11px;color:#666;margin-top:2px">Send page content to your AI provider for safety analysis.</div>');
-      parts.push('<div style="margin-top:8px"><button id="ss-set-key" class="primary">Set API key</button> <button id="ss-test-key">Test key</button> <button id="ss-remove-key" class="danger">Remove key</button></div>');
-      parts.push('<div id="ss-key-status" style="font-size:11px;margin-top:4px"></div>');
-      parts.push('<div style="margin-top:8px"><button id="ss-open-setup">Open setup window</button></div>');
-    }
+    // Always render an editable key field. When a key is stored it is prefilled with the
+    // mask (not readonly) so the user can replace it; "Test key" falls back to the stored
+    // key when the field still shows the mask, so a saved key can be validated without
+    // re-typing it.
+    parts.push('<label style="display:block;font-size:12px;margin-bottom:2px">API key</label>');
+    parts.push('<input type="password" id="ss-api-key" placeholder="Paste your API key" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + (hasKey ? MASK : '') + '">');
+    parts.push('<div id="ss-key-hint" style="font-size:11px;color:#666;margin-top:4px">' + (hasKey ? 'Key is set. Type a new key to replace it, or leave as is to keep it.' : 'Paste a key from Groq, Google, or OpenAI.') + '</div>');
+    parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Provider</label>');
+    parts.push('<select id="ss-provider" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;">' + providerOptions(provider) + '</select>');
+    parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Model</label>');
+    parts.push('<input type="text" id="ss-model" placeholder="default model" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + escapeText(model) + '">');
+    parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px"><input type="checkbox" id="ss-ai-enabled" ' + (enabled ? 'checked' : '') + '> Enable AI scanning</label>');
+    parts.push('<div style="font-size:11px;color:#666;margin-top:2px">Send page content to your AI provider for safety analysis.</div>');
+    parts.push('<div id="ss-key-status" style="font-size:11px;margin-top:6px"></div>');
+    parts.push('<div style="margin-top:8px"><button id="ss-set-key" class="primary">Save API key</button> <button id="ss-test-key">Test key</button> <button id="ss-remove-key" class="danger">Remove key</button></div>');
+    parts.push('<div style="margin-top:8px"><button id="ss-open-setup">Open setup window</button></div>');
     parts.push('</div>');
     return parts.join('');
   }
@@ -115,42 +115,60 @@
     var testKeyBtn = document.getElementById('ss-test-key');
     var removeKeyBtn = document.getElementById('ss-remove-key');
 
-    if (setKeyBtn) setKeyBtn.addEventListener('click', function () {
+    // The effective key to act on: a key the user typed (anything other than the mask),
+    // else the already-stored key, else null. This lets "Test key" validate a saved key
+    // and "Save API key" keep/update it without requiring the user to re-type the mask.
+    function effectiveKey() {
       var raw = keyInput.value.trim();
-      if (!raw || raw === '••••••••') { keyStatus.textContent = 'Enter a key first.'; keyStatus.style.color = '#b00020'; return; }
-      send('SET_API_KEY', { key: raw }).then(function () {
-        send('SET_API_PROVIDER', { provider: providerSelect.value });
-        send('SET_AI_MODEL', { model: modelInput.value.trim() || undefined });
-        send('SET_AI_SCAN_ENABLED', { enabled: enabledToggle.checked });
-        keyStatus.textContent = 'API key saved.';
-        keyStatus.style.color = '#2e7d32';
-        keyInput.value = '••••••••';
+      if (raw && raw !== MASK) return raw;
+      if (ai.apiKey) return ai.apiKey;
+      return null;
+    }
+    function setKeyStatus(msg, ok) {
+      keyStatus.textContent = msg;
+      keyStatus.style.color = ok ? '#2e7d32' : '#b00020';
+    }
+
+    if (keyInput) keyInput.addEventListener('focus', function () {
+      if (keyInput.value === MASK) keyInput.select();
+    });
+
+    if (setKeyBtn) setKeyBtn.addEventListener('click', function () {
+      var k = effectiveKey();
+      if (!k) { setKeyStatus('Enter a key first.', false); return; }
+      send('SET_API_KEY', { key: k }).then(function () {
+        return send('SET_API_PROVIDER', { provider: providerSelect.value });
+      }).then(function () {
+        return send('SET_AI_MODEL', { model: modelInput.value.trim() || undefined });
+      }).then(function () {
+        return send('SET_AI_SCAN_ENABLED', { enabled: enabledToggle.checked });
+      }).then(function () {
+        ai.apiKey = k;
+        keyInput.value = MASK;
+        setKeyStatus('API key saved.', true);
       }).catch(function (e) {
-        keyStatus.textContent = 'Save failed: ' + e.message;
-        keyStatus.style.color = '#b00020';
+        setKeyStatus('Save failed: ' + e.message, false);
       });
     });
     if (testKeyBtn) testKeyBtn.addEventListener('click', function () {
-      var raw = keyInput.value.trim();
-      if (!raw || raw === '••••••••') { keyStatus.textContent = 'Enter a key first.'; keyStatus.style.color = '#b00020'; return; }
+      var k = effectiveKey();
+      if (!k) { setKeyStatus('Enter a key first.', false); return; }
       keyStatus.textContent = 'Testing…';
       keyStatus.style.color = '#666';
-      send('TEST_API_KEY', { key: raw, provider: providerSelect.value, model: modelInput.value.trim() || undefined }).then(function (res) {
-        if (res.ok) { keyStatus.textContent = 'API key works.'; keyStatus.style.color = '#2e7d32'; }
-        else { keyStatus.textContent = 'Test failed: ' + (res.error || 'unknown'); keyStatus.style.color = '#b00020'; }
+      send('TEST_API_KEY', { key: k, provider: providerSelect.value, model: modelInput.value.trim() || undefined }).then(function (res) {
+        if (res.ok) setKeyStatus('API key works.', true);
+        else setKeyStatus('Test failed: ' + (res.error || 'unknown'), false);
       }).catch(function (e) {
-        keyStatus.textContent = 'Test failed: ' + e.message;
-        keyStatus.style.color = '#b00020';
+        setKeyStatus('Test failed: ' + e.message, false);
       });
     });
     if (removeKeyBtn) removeKeyBtn.addEventListener('click', function () {
       send('SET_API_KEY', { key: null }).then(function () {
-        keyStatus.textContent = 'API key removed.';
-        keyStatus.style.color = '#2e7d32';
+        ai.apiKey = null;
         keyInput.value = '';
+        setKeyStatus('API key removed.', true);
       }).catch(function (e) {
-        keyStatus.textContent = 'Remove failed: ' + e.message;
-        keyStatus.style.color = '#b00020';
+        setKeyStatus('Remove failed: ' + e.message, false);
       });
     });
 
