@@ -1,6 +1,6 @@
 # Testing Site Safety Check (v0.3.0)
 
-Site Safety Check is a cross-browser Manifest V3 extension that warns about suspicious websites using AI-powered safety scanning. The user supplies an API key from Groq, Google, or OpenAI via a dedicated setup window that opens on first install. Local heuristics (blocklist, lookalike, pressure language, countdown, discount, missing policies, product reviews, RDAP) and Firefox webRequestBlocking have been removed.
+Site Safety Check is a cross-browser Manifest V3 extension that warns about suspicious websites using AI-powered safety scanning. The user supplies an API key from Groq or Google via a dedicated setup window that opens on first install. Local heuristics (blocklist, lookalike, pressure language, countdown, discount, missing policies, product reviews, RDAP) and Firefox webRequestBlocking have been removed.
 
 Repo: https://github.com/benedekchess/Site-Safety-Check.git
 
@@ -9,7 +9,7 @@ Repo: https://github.com/benedekchess/Site-Safety-Check.git
 - Node.js >= 18
 - The `zip` command (for `npm run build`)
 - Chrome, Edge, Brave, or Firefox
-- An AI API key from one of: Groq, Google (Gemini), or OpenAI
+- An AI API key from one of: Groq or Google (Gemini)
 
 ## 1. Build the extension
 
@@ -30,7 +30,7 @@ Single targets: `npm run build:chromium`, `npm run build:firefox`.
 
 On first install (`runtime.onInstalled` reason `install`), the extension opens a setup window (`setup/setup.html`) automatically. The window:
 
-- Lists popular providers with free API keys: Groq (groq.com/console), Google Gemini (aistudio.google.com/apikey), OpenAI (platform.openai.com/api-keys)
+- Lists popular providers with free API keys: Groq (groq.com/console), Google Gemini (aistudio.google.com/apikey)
 - Lets you select a provider (highlighted), paste an API key, and choose a model
 - Buttons: **Save & enable** (saves key/provider/model and enables scanning), **Test key** (validates without saving), **Remove key** (clears everything), **Enable AI scanning** checkbox
 - Links section: direct URLs to create free API keys for each provider
@@ -42,7 +42,7 @@ You can reopen the setup window anytime via the popup's **Open setup window** bu
 1. Load the extension (see sections 5 or 6).
 2. Click the extension icon to open the popup.
 3. Enter your API key in the **API key** field.
-4. Select a provider from the **Provider** dropdown (Groq, Google, OpenAI).
+4. Select a provider from the **Provider** dropdown (Groq, Google).
 5. Optionally enter a model (default is used if blank).
 6. Check **Enable AI scanning**.
 7. Click **Save**.
@@ -90,7 +90,7 @@ test -f /path/to/extension/manifest.json && echo "manifest ok"
 ### "AI scan failed"
 
 - Confirm an API key is saved in the popup.
-- Confirm the provider dropdown matches the key's provider (Groq / Google / OpenAI).
+- Confirm the provider dropdown matches the key's provider (Groq / Google).
 - Click **Test key** to validate; a network error means the key is invalid, revoked, or the provider endpoint is unreachable.
 
 ### "No scan result"
@@ -104,7 +104,7 @@ test -f /path/to/extension/manifest.json && echo "manifest ok"
 
 | # | Scenario | Steps | Expected result |
 |---|----------|-------|-----------------|
-| 1 | First-run setup window opens | Load the extension fresh (new profile or uninstall/reinstall). | On install, the setup window (`setup/setup.html`) opens automatically, listing Groq/Google/OpenAI with links to create free keys. |
+| 1 | First-run setup window opens | Load the extension fresh (new profile or uninstall/reinstall). | On install, the setup window (`setup/setup.html`) opens automatically, listing Groq/Google with links to create free keys. |
 | 2 | Save key via setup window | In the setup window, select a provider, paste a key, click **Save & enable**. | Key/provider/model saved; enable toggle on; popup shows configured key with masked value, provider, model, and enable toggle. |
 | 3 | Test key via setup window | In the setup window, paste a key, click **Test key** (without saving if desired). | "API key works." on success; "Test failed: …" on invalid key or bad provider. |
 | 4 | Open setup window from popup | With no key saved, open the popup and click **Open setup window**. | Setup window opens in a new tab. With a key saved, popup shows masked key + **Set**/**Test**/**Remove** controls. |
@@ -121,9 +121,9 @@ test -f /path/to/extension/manifest.json && echo "manifest ok"
 
 - **No flash on known sites:** Pages visited 5+ times never show the shield or warning.
 - **AI scanning only when enabled:** No AI API call is made unless an API key is saved, a provider is selected, and **Enable AI scanning** is checked.
-- **Network calls to AI provider only:** Network traffic goes only to the configured AI provider endpoint (Groq/Google/OpenAI); RDAP is optional and permission-gated, with no other external calls.
+- **Network calls to AI provider only:** Network traffic goes only to the configured AI provider endpoint (Groq or Google); no other external calls.
 - **No inline scripts:** All JavaScript lives in `.js` files; HTML loads scripts only by `src`.
-- **Permissions:** The extension requests `storage`, `tabs`, and `webNavigation`, and `host_permissions` for the three AI API hosts (api.groq.com, generativelanguage.googleapis.com, api.openai.com) so the background can reach the provider. No other hosts are accessed. Firefox no longer uses `webRequest` or `webRequestBlocking`.
+- **Permissions:** The extension requests `storage`, `tabs`, and `webNavigation`, and `host_permissions` for the two AI API hosts (api.groq.com, generativelanguage.googleapis.com) so the background can reach the provider. No other hosts are accessed. Firefox no longer uses `webRequest` or `webRequestBlocking`.
 
 ## Reset state between tests
 

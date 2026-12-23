@@ -1,7 +1,7 @@
 # PROCESS.md — Site Safety Check (scamshield) build log
 
 ## Goal
-Build and publish-ready-package a cross-browser Manifest V3 extension named **Site Safety Check** (repo: `benedekchess/Site-Safety-Check`) that warns users about suspicious websites using AI-powered safety scanning. Ship one shared codebase producing a Chromium zip (Chrome/Edge/Brave) and a Firefox zip (AMO), with user-configured API key (Groq/Google/OpenAI), AI-based page analysis, unit tests, docs, and store-listing assets. No store submissions.
+Build and publish-ready-package a cross-browser Manifest V3 extension named **Site Safety Check** (repo: `benedekchess/Site-Safety-Check`) that warns users about suspicious websites using AI-powered safety scanning. Ship one shared codebase producing a Chromium zip (Chrome/Edge/Brave) and a Firefox zip (AMO), with user-configured API key (Groq/Google), AI-based page analysis, unit tests, docs, and store-listing assets. No store submissions.
 
 ## Ordered steps (baseline, mirror of the implementation plan)
 
@@ -45,6 +45,7 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | Fix API key recognition (0.3.1) | DONE | this commit | Popup key field now editable (was readonly mask) so Test/Save work on a saved key and can replace it; popup always shows key field; Google provider fixed to x-goog-api-key header + per-model endpoint + systemInstruction; added missing SET_DOMAIN_AGE_ENABLED background handler; 19 tests pass incl. new provider-config regression tests | 2026-12-23 |
 | Fix AI API access + error detail (0.3.2) | DONE | this commit | Root cause of "key not recognised" for ALL providers: host_permissions was empty and optional https://*/* was never requested, so the service worker could not reach the API hosts. Added required host_permissions for the 3 API hosts; improved errors to include provider status+message (401 vs network/CORS) and added tests; 21 tests pass | 2026-12-23 |
 | Fix Groq model + fallback (0.3.3) | DONE | this commit | Groq deprecated llama-3.3-70b-versatile (404). Default model changed to openai/gpt-oss-20b (valid, free); added callAIApiWithModelFallback that retries with the provider default on 404 model-not-found and persists the corrected model (self-heals saved deprecated model); non-model errors not retried; 24 tests pass | 2026-12-23 |
+| Remove OpenAI provider (0.3.4) | DONE | this commit | Removed OpenAI from PROVIDERS, popup provider list, setup list, i18n, and tests (no free tier); removed api.openai.com from host_permissions; Groq + Google remain | 2026-12-23 |
 
 ## Open issues
 - AI scanning accuracy depends on the provider and model; false positives/negatives possible.

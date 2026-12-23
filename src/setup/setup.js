@@ -27,13 +27,6 @@
       keyUrl: 'https://aistudio.google.com/apikey',
       defaultModel: 'gemini-1.5-flash',
     },
-    {
-      id: 'openai',
-      name: 'OpenAI',
-      note: 'Has free credits at times; otherwise paid',
-      keyUrl: 'https://platform.openai.com/api-keys',
-      defaultModel: 'gpt-4o-mini',
-    },
   ];
 
   function escapeText(s) {

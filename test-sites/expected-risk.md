@@ -1,6 +1,6 @@
 # Expected AI verdicts: 20 localhost fixtures
 
-Guidelines only — verdicts come from an external AI provider (Groq / Google / OpenAI) and vary by model. Use `node test-sites/compute-ratings.mjs` to check each fixture's AI verdict; treat this file as expected-behavior documentation, not exact assertions.
+Guidelines only — verdicts come from an external AI provider (Groq / Google) and vary by model. Use `node test-sites/compute-ratings.mjs` to check each fixture's AI verdict; treat this file as expected-behavior documentation, not exact assertions.
 
 | File | URL | Expected AI verdict | Notes |
 |------|-----|---------------------|-------|

@@ -104,12 +104,12 @@ test('storage functions fail open without browser', async (t) => {
   assert.strictEqual(resetRes.ok, true);
 });
 
-test('provider config: Groq/OpenAI use Bearer auth, Google uses x-goog-api-key', (t) => {
+test('provider config: Groq uses Bearer, Google uses x-goog-api-key; OpenAI removed', (t) => {
   const { PROVIDERS } = constants;
   assert.strictEqual(PROVIDERS.groq.headers('gk').Authorization, 'Bearer gk');
-  assert.strictEqual(PROVIDERS.openai.headers('ok').Authorization, 'Bearer ok');
   assert.strictEqual(PROVIDERS.google.headers('gk')['x-goog-api-key'], 'gk');
   assert.strictEqual(PROVIDERS.google.headers('gk').Authorization, undefined);
+  assert.strictEqual(PROVIDERS.openai, undefined);
 });
 
 test('provider config: Google endpoint is model-aware and body keeps the system instruction', (t) => {
@@ -128,15 +128,12 @@ test('provider config: Google endpoint is model-aware and body keeps the system 
   assert.strictEqual(body.model, undefined);
 });
 
-test('provider config: Groq/OpenAI chat bodies pass messages through and include the model', (t) => {
+test('provider config: Groq chat body passes messages through and includes the model', (t) => {
   const { PROVIDERS } = constants;
   const messages = [{ role: 'system', content: 'SYS' }, { role: 'user', content: 'USER' }];
-  const g = PROVIDERS.groq.body('gk', 'llama-3.3-70b-versatile', messages);
-  assert.strictEqual(g.model, 'llama-3.3-70b-versatile');
+  const g = PROVIDERS.groq.body('gk', 'openai/gpt-oss-20b', messages);
+  assert.strictEqual(g.model, 'openai/gpt-oss-20b');
   assert.deepStrictEqual(g.messages, messages);
-  const o = PROVIDERS.openai.body('ok', 'gpt-4o-mini', messages);
-  assert.strictEqual(o.model, 'gpt-4o-mini');
-  assert.deepStrictEqual(o.messages, messages);
 });
 
 function loadWithFetch(fetchImpl) {

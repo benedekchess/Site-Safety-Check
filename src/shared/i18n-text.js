@@ -29,7 +29,6 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     providerLabel: 'AI provider:',
     providerGroq: 'Groq',
     providerGoogle: 'Google',
-    providerOpenAI: 'OpenAI',
     modelLabel: 'Model:',
     saveApiKey: 'Save',
     testApiKey: 'Test key',

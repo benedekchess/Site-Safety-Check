@@ -7,9 +7,9 @@ Site Safety Check
 Warns you about suspicious websites using AI-powered safety scanning.
 
 ## Long description
-Site Safety Check scans websites with your own AI provider key (Groq, Google Gemini, or OpenAI) and shows a warning modal when a page looks suspicious. The extension has no local heuristics — no blocklist, no lookalike detection, no pressure-language checks, and no RDAP domain-age lookups.
+Site Safety Check scans websites with your own AI provider key (Groq or Google Gemini) and shows a warning modal when a page looks suspicious. The extension has no local heuristics — no blocklist, no lookalike detection, no pressure-language checks, and no RDAP domain-age lookups.
 
-Setup is one step: the extension opens a setup window on first install where you pick a provider (Groq, Google Gemini, or OpenAI) and paste your API key. You can reopen it anytime from the popup. Each page is analyzed by sending its URL, domain, title, visible text, and links to your chosen AI provider, which returns a safety verdict. A warning modal appears on suspicious pages with skip/reset options. Your API key and scan results are stored locally in the browser; page content is sent only to your AI provider. No analytics or telemetry from the extension itself.
+Setup is one step: the extension opens a setup window on first install where you pick a provider (Groq or Google Gemini) and paste your API key. You can reopen it anytime from the popup. Each page is analyzed by sending its URL, domain, title, visible text, and links to your chosen AI provider, which returns a safety verdict. A warning modal appears on suspicious pages with skip/reset options. Your API key and scan results are stored locally in the browser; page content is sent only to your AI provider. No analytics or telemetry from the extension itself.
 
 Version 0.3.0.
 
@@ -20,7 +20,7 @@ Security & privacy
 - storage: API key, settings, and scan results kept locally in browser storage.local.
 - tabs: open new tabs from the popup.
 - webNavigation: count visits per domain so known sites aren't re-scanned.
-- host_permissions https://api.groq.com/*, https://generativelanguage.googleapis.com/*, https://api.openai.com/*: AI API calls to your chosen provider (Groq, Google, OpenAI). Only these API hosts are accessed; nothing else.
+- host_permissions https://api.groq.com/*, https://generativelanguage.googleapis.com/*: AI API calls to your chosen provider (Groq, Google). Only these API hosts are accessed; nothing else.
 - No webRequest/webRequestBlocking permissions: warnings are shown via an in-page modal, not by blocking or replacing page responses.
 
 ## Privacy summary

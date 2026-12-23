@@ -22,7 +22,6 @@
     var opts = [
       { value: 'groq', label: 'Groq' },
       { value: 'google', label: 'Google' },
-      { value: 'openai', label: 'OpenAI' },
     ];
     return opts.map(function (o) {
       return '<option value="' + o.value + '" ' + (o.value === selected ? 'selected' : '') + '>' + o.label + '</option>';
@@ -48,7 +47,7 @@
   function renderApiKeySection(ai) {
     var key = ai.apiKey || '';
     var hasKey = Boolean(key);
-    var provider = ai.apiProvider || 'groq';
+    var provider = (ai.apiProvider === 'google') ? 'google' : 'groq';
     var model = ai.aiModel || '';
     var enabled = ai.aiScanEnabled !== false;
     var parts = [];
@@ -59,7 +58,7 @@
     // re-typing it.
     parts.push('<label style="display:block;font-size:12px;margin-bottom:2px">API key</label>');
     parts.push('<input type="password" id="ss-api-key" placeholder="Paste your API key" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + (hasKey ? MASK : '') + '">');
-    parts.push('<div id="ss-key-hint" style="font-size:11px;color:#666;margin-top:4px">' + (hasKey ? 'Key is set. Type a new key to replace it, or leave as is to keep it.' : 'Paste a key from Groq, Google, or OpenAI.') + '</div>');
+    parts.push('<div id="ss-key-hint" style="font-size:11px;color:#666;margin-top:4px">' + (hasKey ? 'Key is set. Type a new key to replace it, or leave as is to keep it.' : 'Paste a key from Groq or Google.') + '</div>');
     parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Provider</label>');
     parts.push('<select id="ss-provider" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;">' + providerOptions(provider) + '</select>');
     parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Model</label>');

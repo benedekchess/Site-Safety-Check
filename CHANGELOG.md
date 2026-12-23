@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4 — Remove OpenAI provider (no free tier)
+
+- Removed the OpenAI provider from the config, popup, and setup window (OpenAI no longer has a free tier). Groq and Google remain.
+- Removed `api.openai.com` from `host_permissions` (no longer called).
+
 ## 0.3.3 — Fix Groq model (deprecated ID) + automatic fallback
 
 - Fixed the Groq default model: `llama-3.3-70b-versatile` was deprecated by Groq (shutdown 2026-08-16) and returned 404. Default is now `openai/gpt-oss-20b` (currently valid, free tier). Setup window default updated too.

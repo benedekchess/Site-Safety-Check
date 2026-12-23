@@ -1,6 +1,6 @@
 # ScamShield — Site Safety Check
 
-A cross-browser Manifest V3 extension that scans websites for safety using an AI provider (Groq, Google Gemini, or OpenAI). Enter an API key to enable scanning. Version 0.2.0.
+A cross-browser Manifest V3 extension that scans websites for safety using an AI provider (Groq or Google Gemini). Enter an API key to enable scanning. Version 0.3.4.
 
 Repo: https://github.com/benedekchess/Site-Safety-Check.git
 
@@ -44,7 +44,7 @@ Prebuilt packages are in `extension files/`:
 
 ## How to use
 
-1. **API key setup (first run):** When the extension is first installed, a setup window opens automatically. It lists popular providers with free API keys (Groq, Google Gemini, OpenAI) with links to create keys. Select a provider, paste your API key, and click **Save & enable**. You can reopen the setup window anytime via the popup's **Open setup window** button or from the toolbar.
+1. **API key setup (first run):** When the extension is first installed, a setup window opens automatically. It lists popular providers with free API keys (Groq, Google Gemini) with links to create keys. Select a provider, paste your API key, and click **Save & enable**. You can reopen the setup window anytime via the popup's **Open setup window** button or from the toolbar.
 2. **Scanning flow:** Visit a site. On the first 5 visits to a domain (unless skipped) with AI scanning enabled, the extension gathers page data and calls your AI provider; the result (verdict, confidence, reasons) is stored locally.
 3. **Warning modal:** Suspicious or dangerous results inject a warning modal showing the verdict, confidence, and reasons.
 4. **Skip / reset:** Skip a domain to stop re-scanning it (listed in the popup with a Remove button each). Click **Reset visit counts** to clear per-domain visit counters so sites are re-evaluated.
@@ -60,7 +60,7 @@ Prebuilt packages are in `extension files/`:
 - `storage`: persist visit counts, skip list, settings, API key/provider/model, and last scan result locally.
 - `tabs`: extension messaging support.
 - `webNavigation`: count top-level navigations per domain so known sites (5+ visits) aren't re-scanned.
-- `host_permissions`: `https://api.groq.com/*`, `https://generativelanguage.googleapis.com/*`, `https://api.openai.com/*` — required so the background service worker can reach the AI provider endpoints for scanning. Nothing else is accessed.
+- `host_permissions`: `https://api.groq.com/*`, `https://generativelanguage.googleapis.com/*` — required so the background service worker can reach the AI provider endpoints for scanning. Nothing else is accessed.
 
 ## Limitations
 

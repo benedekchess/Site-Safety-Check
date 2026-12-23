@@ -25,7 +25,7 @@ Then open `http://localhost:8080/s01-clean.html`, etc. Any static server works.
 ## Test in the browser
 
 1. Load the unpacked extension.
-2. Open the popup and configure an API key (Groq / Google / OpenAI).
+2. Open the popup and configure an API key (Groq / Google).
 3. Open a fixture page.
 4. Read the AI verdict: `safe` / `suspicious` / `dangerous`, with confidence and reasons.
 5. Between fixtures, open the popup and click **Reset visit counts**.
@@ -38,11 +38,11 @@ These fixtures are for manual AI validation: load the extension, configure an AP
 
 Notes:
 - `compute-ratings.mjs` is obsolete: it computes ratings with the pre-AI local heuristics (`scoring`/`review`/`signals`/`analyze`) and the deleted `data/blocklist.json`. Do not run it; it will fail.
-- AI results depend on the provider and model; the same fixture can return different verdicts/confidence across Groq, Google, and OpenAI.
+- AI results depend on the provider and model; the same fixture can return different verdicts/confidence across Groq and Google.
 - All fixtures are `http://` on `localhost` (one registrable domain), so a fresh browser profile and **Reset visit counts** between fixtures are needed to scan all 20.
 
 ## Limitations
 
 - Static HTML only: no real countdown timers, blocking overlays, beforeunload traps, or dynamic DOM. Markers are represented by text and class names.
-- AI results depend on the provider and model; the same fixture can return different verdicts/confidence across Groq, Google, and OpenAI.
+- AI results depend on the provider and model; the same fixture can return different verdicts/confidence across Groq and Google.
 - No blocklist hits: `localhost` is not on any blocklist.

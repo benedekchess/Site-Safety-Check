@@ -45,21 +45,6 @@ globalThis.ScamShield = globalThis.ScamShield || {};
         try { return json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text || ''; } catch { return ''; }
       },
     },
-    openai: {
-      name: 'OpenAI',
-      endpoint: 'https://api.openai.com/v1/chat/completions',
-      defaultModel: 'gpt-4o-mini',
-      headers: (key) => ({ 'Authorization': 'Bearer ' + key }),
-      body: (key, model, messages) => ({
-        model: model,
-        messages: messages,
-        temperature: 0.2,
-        max_tokens: 1000,
-      }),
-      extractText: (json) => {
-        try { return json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content || ''; } catch { return ''; }
-      },
-    },
   };
 
   const AI_SYSTEM_PROMPT = `You are a website safety analyst. Analyze the website below and determine if it is safe, suspicious, or dangerous for a visitor.
