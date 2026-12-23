@@ -44,7 +44,7 @@ Prebuilt packages are in `extension files/`:
 
 ## How to use
 
-1. **API key setup:** Click the extension icon, enter your API key, choose a provider (Groq, Google, OpenAI), optionally set a model, check **Enable AI scanning**, then click **Save**. Use **Test** to verify the key works, or **Remove** to clear it. Provider sign-up links: Groq at groq.com, Google at makersuite.google.com, OpenAI at openai.com.
+1. **API key setup (first run):** When the extension is first installed, a setup window opens automatically. It lists popular providers with free API keys (Groq, Google Gemini, OpenAI) with links to create keys. Select a provider, paste your API key, and click **Save & enable**. You can reopen the setup window anytime via the popup's **Open setup window** button or from the toolbar.
 2. **Scanning flow:** Visit a site. On the first 5 visits to a domain (unless skipped) with AI scanning enabled, the extension gathers page data and calls your AI provider; the result (verdict, confidence, reasons) is stored locally.
 3. **Warning modal:** Suspicious or dangerous results inject a warning modal showing the verdict, confidence, and reasons.
 4. **Skip / reset:** Skip a domain to stop re-scanning it (listed in the popup with a Remove button each). Click **Reset visit counts** to clear per-domain visit counters so sites are re-evaluated.

@@ -52,17 +52,23 @@
     var enabled = ai.aiScanEnabled !== false;
     var parts = [];
     parts.push('<div class="section"><h3 style="margin:0 0 6px;font-size:14px">AI API Key</h3>');
-    parts.push('<label style="display:block;font-size:12px;margin-bottom:2px">API key</label>');
-    parts.push('<input type="password" id="ss-api-key" placeholder="sk-…" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + (key ? masked : '') + '" readonly>');
-    parts.push('<div style="font-size:11px;color:#666;margin-top:4px">' + (key ? 'Key is set.' : 'No API key configured.') + '</div>');
-    parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Provider</label>');
-    parts.push('<select id="ss-provider" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;">' + providerOptions(provider) + '</select>');
-    parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Model</label>');
-    parts.push('<input type="text" id="ss-model" placeholder="default model" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + escapeText(model) + '">');
-    parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px"><input type="checkbox" id="ss-ai-enabled" ' + (enabled ? 'checked' : '') + '> Enable AI scanning</label>');
-    parts.push('<div style="font-size:11px;color:#666;margin-top:2px">Send page content to your AI provider for safety analysis.</div>');
-    parts.push('<div style="margin-top:8px"><button id="ss-set-key" class="primary">Set API key</button> <button id="ss-test-key">Test key</button> <button id="ss-remove-key" class="danger">Remove key</button></div>');
-    parts.push('<div id="ss-key-status" style="font-size:11px;margin-top:4px"></div>');
+    if (!key) {
+      parts.push('<div style="font-size:12px;color:#666;margin-bottom:6px">No API key configured. Set up AI scanning to start scanning websites.</div>');
+      parts.push('<div style="margin-top:4px"><button id="ss-open-setup" class="primary">Open setup window</button></div>');
+    } else {
+      parts.push('<label style="display:block;font-size:12px;margin-bottom:2px">API key</label>');
+      parts.push('<input type="password" id="ss-api-key" placeholder="sk-…" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + masked + '" readonly>');
+      parts.push('<div style="font-size:11px;color:#666;margin-top:4px">Key is set.</div>');
+      parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Provider</label>');
+      parts.push('<select id="ss-provider" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;">' + providerOptions(provider) + '</select>');
+      parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Model</label>');
+      parts.push('<input type="text" id="ss-model" placeholder="default model" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + escapeText(model) + '">');
+      parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px"><input type="checkbox" id="ss-ai-enabled" ' + (enabled ? 'checked' : '') + '> Enable AI scanning</label>');
+      parts.push('<div style="font-size:11px;color:#666;margin-top:2px">Send page content to your AI provider for safety analysis.</div>');
+      parts.push('<div style="margin-top:8px"><button id="ss-set-key" class="primary">Set API key</button> <button id="ss-test-key">Test key</button> <button id="ss-remove-key" class="danger">Remove key</button></div>');
+      parts.push('<div id="ss-key-status" style="font-size:11px;margin-top:4px"></div>');
+      parts.push('<div style="margin-top:8px"><button id="ss-open-setup">Open setup window</button></div>');
+    }
     parts.push('</div>');
     return parts.join('');
   }
@@ -146,6 +152,11 @@
         keyStatus.textContent = 'Remove failed: ' + e.message;
         keyStatus.style.color = '#b00020';
       });
+    });
+
+    var openSetupBtn = document.getElementById('ss-open-setup');
+    if (openSetupBtn) openSetupBtn.addEventListener('click', function () {
+      send('OPEN_SETUP');
     });
 
     var toggle = document.getElementById('ss-domain-age');

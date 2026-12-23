@@ -99,6 +99,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
         case M.SCAN_PAGE_WITH_AI: return await buildScanResult(msg.url, msg.pageFacts || {});
         case M.GET_LAST_RESULT: return await St.getLastResult();
         case M.GET_AI_SETTINGS: return aiSettings;
+        case M.OPEN_SETUP: openSetupPage(); return { ok: true };
         case M.SET_API_KEY: {
           await St.setApiKey(msg && msg.key);
           await refreshSnapshot();
@@ -162,12 +163,27 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     } catch { /* fail open */ }
   }
 
+  function openSetupPage() {
+    try {
+      browser.tabs.create({ url: browser.runtime.getURL('setup/setup.html') });
+    } catch (e) {}
+  }
+
+  async function onInstalled(details) {
+    if (details && details.reason === 'install') {
+      openSetupPage();
+    }
+  }
+
   function init() {
     refreshSnapshot();
     browser.storage.onChanged.addListener(refreshSnapshot);
     browser.runtime.onMessage.addListener(onMessage);
     browser.webNavigation.onCompleted.addListener(onNavigationCompleted);
+    if (browser.runtime.onInstalled) {
+      browser.runtime.onInstalled.addListener(onInstalled);
+    }
   }
 
-  NS.background = { init, scanPageWithAi, buildScanResult };
+  NS.background = { init, openSetupPage, scanPageWithAi, buildScanResult };
 })(globalThis.ScamShield = globalThis.ScamShield || {});

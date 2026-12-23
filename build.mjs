@@ -59,6 +59,8 @@ const REQUIRED_FILES = [
   'background/service-worker.js',
   'content/content-script.js',
   'popup/popup.html',
+  'setup/setup.html',
+  'setup/setup.js',
   'icons/icon-128.png',
 ];
 

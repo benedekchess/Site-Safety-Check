@@ -30,15 +30,18 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | 8 | DONE | AI redesign | build.mjs updated (ai.js replaces scoring.js, removed blocklist from REQUIRED_FILES); manifests updated (removed webRequestBlocking, updated descriptions); build verified; 16 tests pass | 2026-12-22 |
 | 9 | DONE | AI redesign | README.md, PROCESS.md, TESTING.md, CHANGELOG.md, store-listings/*.md (3), test-sites/README.md, test-sites/expected-risk.md all rewritten for AI-based detection | 2026-12-22 |
 | 10 | DONE | AI redesign | final QA, build, package verification; 16 tests pass; old heuristic files (scoring.js, review.js, signals.js, analyze.js, blocklist.json) removed | 2026-12-22 |
+| 11 | DONE | setup window integration | Added setup/setup.html, setup/setup.css, setup/setup.js; background onInstalled opens setup on install + OPEN_SETUP message handler; popup renderApiKeySection + open-setup button; build.mjs REQUIRED_FILES includes setup files; manifests bumped to 0.3.0; README/TESTING/CHANGELOG/store-listings updated to document setup window; build verified (both targets), 16 tests pass; user test folder refreshed with new zips | 2026-12-23 |
 
 ## Next step
-Manual: capture screenshots, load the rebuilt packages (unzip + Load unpacked on Chromium/Edge/Brave; Load Temporary Add-on on Firefox), configure an API key in the popup, smoke test AI scanning, then submit to stores per README (manual, no submission). For Brave/Chrome, select the folder that directly contains `manifest.json` (e.g. `dist/chromium` or the extracted `scamshield-chromium/` folder), not the parent staging folder.
+- Manual QA: capture screenshots (popup with/without API key, setup window, warning modal, shield), load the rebuilt packages (unzip + Load unpacked on Chromium/Edge/Brave; Load Temporary Add-on on Firefox), configure an API key via the new setup window, smoke test AI scanning, then submit to stores per README (manual, no submission). For Brave/Chrome, select the folder that directly contains `manifest.json` (e.g. `dist/chromium` or the extracted `scamshield-chromium/` folder), not the parent staging folder.
+- 20-site validation: run `node test-sites/generate.mjs`, create/fix `test-sites/compute-ratings.mjs` without `data/blocklist.json` (deleted), verify ratings/distribution, add root README section, commit/push.
 
 ## Follow-up work (post-step-10)
 
 | Item | Status | Commit | Files / results | Date |
 |------|--------|--------|-----------------|------|
 | AI-based detection redesign | DONE | AI redesign commits | Replaced local-heuristic scoring with AI-powered scanning via user-configured API key; providers: Groq, Google, OpenAI; popup API key setup; removed blocklist/lookalike/pressure/discount/review/RDAP logic; removed Firefox webRequestBlocking; 16 tests pass | 2026-12-22 |
+| First-run setup window integration | DONE | this commit | Added setup window (setup.html/css/js), auto-open on install via onInstalled, OPEN_SETUP message + popup button; build REQUIRED_FILES includes setup files; manifests v0.3.0; docs updated; both packages verified, 16 tests pass; user test folder refreshed | 2026-12-23 |
 
 ## Open issues
 - AI scanning accuracy depends on the provider and model; false positives/negatives possible.

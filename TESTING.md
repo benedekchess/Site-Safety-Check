@@ -1,6 +1,6 @@
-# Testing Site Safety Check (v0.2.0)
+# Testing Site Safety Check (v0.3.0)
 
-Site Safety Check is a cross-browser Manifest V3 extension that warns about suspicious websites using AI-powered safety scanning. The user supplies an API key from Groq, Google, or OpenAI. Local heuristics (blocklist, lookalike, pressure language, countdown, discount, missing policies, product reviews, RDAP) and Firefox webRequestBlocking have been removed.
+Site Safety Check is a cross-browser Manifest V3 extension that warns about suspicious websites using AI-powered safety scanning. The user supplies an API key from Groq, Google, or OpenAI via a dedicated setup window that opens on first install. Local heuristics (blocklist, lookalike, pressure language, countdown, discount, missing policies, product reviews, RDAP) and Firefox webRequestBlocking have been removed.
 
 Repo: https://github.com/benedekchess/Site-Safety-Check.git
 
@@ -26,9 +26,20 @@ Single targets: `npm run build:chromium`, `npm run build:firefox`.
 
 `dist/` is gitignored; a fresh clone must run `npm run build` before loading.
 
-## 2. Configure the API key
+## 2. First-run setup window
 
-1. Load the extension (see sections 4 or 5).
+On first install (`runtime.onInstalled` reason `install`), the extension opens a setup window (`setup/setup.html`) automatically. The window:
+
+- Lists popular providers with free API keys: Groq (groq.com/console), Google Gemini (aistudio.google.com/apikey), OpenAI (platform.openai.com/api-keys)
+- Lets you select a provider (highlighted), paste an API key, and choose a model
+- Buttons: **Save & enable** (saves key/provider/model and enables scanning), **Test key** (validates without saving), **Remove key** (clears everything), **Enable AI scanning** checkbox
+- Links section: direct URLs to create free API keys for each provider
+
+You can reopen the setup window anytime via the popup's **Open setup window** button (shown when no API key is configured).
+
+## 4. Configure the API key (popup method)
+
+1. Load the extension (see sections 5 or 6).
 2. Click the extension icon to open the popup.
 3. Enter your API key in the **API key** field.
 4. Select a provider from the **Provider** dropdown (Groq, Google, OpenAI).
@@ -39,28 +50,30 @@ Single targets: `npm run build:chromium`, `npm run build:firefox`.
 
 Scanning only runs when an API key is saved, a provider is selected, and AI scanning is enabled.
 
-## 3. Run unit tests
+## 4. Run unit tests
 
 ```bash
 npm test
 ```
 
-Runs the Node built-in test suite over the shared modules (`domain`, `storage`, `messages`, `i18n-text`, `ai`, `scoring`, `signals`, `review`). All suites must pass before and after changes.
+Runs the Node built-in test suite over the shared modules (`domain`, `storage`, `messages`, `i18n-text`, `ai`). All suites must pass before and after changes.
 
-## 4. Load in Chrome / Edge / Brave (Chromium)
+## 5. Load in Chrome / Edge / Brave (Chromium)
 
 1. Unzip `dist/scamshield-chromium.zip` into a folder (e.g. `dist/chromium`).
 2. Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
 3. Enable **Developer mode**.
 4. Click **Load unpacked** and select the folder that directly contains `manifest.json` (e.g. `dist/chromium`).
 5. The Site Safety Check icon appears in the toolbar.
+6. On first install, the setup window opens automatically. You can reopen it via the popup's **Open setup window** button.
 
-## 5. Load in Firefox
+## 6. Load in Firefox
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on...**
 3. Select `dist/scamshield-firefox.zip` directly (Firefox loads the zip without extracting).
-4. The temporary add-on lasts until Firefox is restarted.
+4. On first install, the setup window opens automatically.
+5. The temporary add-on lasts until Firefox is restarted.
 
 ## Troubleshooting
 
@@ -91,14 +104,18 @@ test -f /path/to/extension/manifest.json && echo "manifest ok"
 
 | # | Scenario | Steps | Expected result |
 |---|----------|-------|-----------------|
-| 1 | No API key configured | Open the popup with no API key saved; visit a new page. | Popup shows "No API key configured." and scanning is disabled; new pages show "AI safety scanning not configured". |
-| 2 | API key configured + safe page | Save a valid API key, enable scanning, visit a safe HTTPS page (<5 visits). | AI returns `safe`; shield appears briefly then clears; no warning modal. |
-| 3 | API key configured + suspicious page | Visit a suspicious page (<5 visits). | AI returns `suspicious` or `dangerous`; warning modal shows rating, label, reasons, and summary. |
-| 4 | Test API key button | In the popup, enter a key, select a provider, click **Test key**. | "API key works." appears on success; "Test failed: …" appears on invalid key or bad provider. |
-| 5 | Skip domain | On a warning modal, click "Don't show again for this site". | Warning disappears; the domain is added to Skipped domains in the popup and is not re-scanned. |
-| 6 | Remove skip | In the popup, click **Remove** next to a skipped domain. | The domain is removed from the skip list and may be scanned again on next visit. |
-| 7 | Reset visit counts | Open the popup and click **Reset visit counts**. | Status message confirms "Visit counts reset."; previously trusted sites are re-evaluated on next visit. |
-| 8 | Domain age toggle | Open the popup, toggle **Check domain age**. | A permission prompt appears the first time; when allowed, the domain name is sent to the RDAP server for age lookup. |
+| 1 | First-run setup window opens | Load the extension fresh (new profile or uninstall/reinstall). | On install, the setup window (`setup/setup.html`) opens automatically, listing Groq/Google/OpenAI with links to create free keys. |
+| 2 | Save key via setup window | In the setup window, select a provider, paste a key, click **Save & enable**. | Key/provider/model saved; enable toggle on; popup shows configured key with masked value, provider, model, and enable toggle. |
+| 3 | Test key via setup window | In the setup window, paste a key, click **Test key** (without saving if desired). | "API key works." on success; "Test failed: …" on invalid key or bad provider. |
+| 4 | Open setup window from popup | With no key saved, open the popup and click **Open setup window**. | Setup window opens in a new tab. With a key saved, popup shows masked key + **Set**/**Test**/**Remove** controls. |
+| 5 | No API key configured | Open the popup with no API key saved; visit a new page. | Popup shows "No API key configured." and an "Open setup window" button; scanning is disabled; new pages show "AI safety scanning not configured". |
+| 6 | API key configured + safe page | Save a valid API key, enable scanning, visit a safe HTTPS page (<5 visits). | AI returns `safe`; shield appears briefly then clears; no warning modal. |
+| 7 | API key configured + suspicious page | Visit a suspicious page (<5 visits). | AI returns `suspicious` or `dangerous`; warning modal shows rating, label, reasons, and summary. |
+| 8 | Test API key button | In the popup, enter a key, select a provider, click **Test key**. | "API key works." appears on success; "Test failed: …" appears on invalid key or bad provider. |
+| 9 | Skip domain | On a warning modal, click "Don't show again for this site". | Warning disappears; the domain is added to Skipped domains in the popup and is not re-scanned. |
+| 10 | Remove skip | In the popup, click **Remove** next to a skipped domain. | The domain is removed from the skip list and may be scanned again on next visit. |
+| 11 | Reset visit counts | Open the popup and click **Reset visit counts**. | Status message confirms "Visit counts reset."; previously trusted sites are re-evaluated on next visit. |
+| 12 | Domain age toggle | Open the popup, toggle **Check domain age**. | A permission prompt appears the first time; when allowed, the domain name is sent to the RDAP server for age lookup. |
 
 ## What to verify
 

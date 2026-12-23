@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — First-run setup window
+
+- Added `setup/setup.html` and `setup/setup.js`: a dedicated setup window that opens automatically when the extension is first installed (`runtime.onInstalled` reason `install`)
+- Setup window lists popular AI providers with free API keys (Groq, Google Gemini, OpenAI) with links to create keys
+- Setup window lets user select provider, paste API key, save/test/remove key, and enable/disable scanning
+- Popup shows an "Open setup window" button when no API key is configured
+- `background.js` registers `runtime.onInstalled` and handles `OPEN_SETUP` message
+- Build verification includes setup files (`setup/setup.html`, `setup/setup.js`)
+- Version bumped to 0.3.0
+
 ## 0.2.0 — AI-powered safety scanning
 
 - Replaced local-heuristic scoring with AI-powered safety scanning via user-configured API key
