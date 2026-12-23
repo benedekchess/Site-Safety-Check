@@ -13,7 +13,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     groq: {
       name: 'Groq',
       endpoint: 'https://api.groq.com/openai/v1/chat/completions',
-      defaultModel: 'llama-3.3-70b-versatile',
+      defaultModel: 'openai/gpt-oss-20b',
       headers: (key) => ({ 'Authorization': 'Bearer ' + key }),
       body: (key, model, messages) => ({
         model: model,

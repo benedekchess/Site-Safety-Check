@@ -168,3 +168,45 @@ test('ai.callAIApi wraps network failures (e.g. missing host permission / CORS)'
     /AI scan failed: Failed to fetch/,
   );
 });
+
+test('groq default model is a currently valid (non-deprecated) model', (t) => {
+  assert.strictEqual(constants.PROVIDERS.groq.defaultModel, 'openai/gpt-oss-20b');
+});
+
+test('callAIApiWithModelFallback retries with the default on model-not-found', async () => {
+  const calls = [];
+  let fallbackArg = null;
+  const NS = loadWithFetch(async (url, opts) => {
+    const body = JSON.parse(opts.body);
+    calls.push(body.model);
+    if (body.model === 'deprecated-model') {
+      return {
+        ok: false,
+        status: 404,
+        text: () => Promise.resolve(JSON.stringify({ error: { message: 'The model `deprecated-model` does not exist' } })),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ choices: [{ message: { content: '{"verdict":"safe","confidence":90,"reasons":[],"summary":"ok"}' } }] }),
+    };
+  });
+  const res = await NS.ai.callAIApiWithModelFallback('k', 'groq', 'deprecated-model', 'p', (dm) => { fallbackArg = dm; });
+  assert.strictEqual(res.verdict, 'safe');
+  assert.deepStrictEqual(calls, ['deprecated-model', 'openai/gpt-oss-20b']);
+  assert.strictEqual(fallbackArg, 'openai/gpt-oss-20b');
+});
+
+test('callAIApiWithModelFallback does not retry on non-model errors', async () => {
+  const calls = [];
+  const NS = loadWithFetch(async (url, opts) => {
+    calls.push(JSON.parse(opts.body).model);
+    return { ok: false, status: 401, text: () => Promise.resolve(JSON.stringify({ error: { message: 'Invalid API key' } })) };
+  });
+  await assert.rejects(
+    () => NS.ai.callAIApiWithModelFallback('k', 'groq', 'some-model', 'p', null),
+    /401/,
+  );
+  assert.deepStrictEqual(calls, ['some-model']);
+});

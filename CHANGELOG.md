@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3 — Fix Groq model (deprecated ID) + automatic fallback
+
+- Fixed the Groq default model: `llama-3.3-70b-versatile` was deprecated by Groq (shutdown 2026-08-16) and returned 404. Default is now `openai/gpt-oss-20b` (currently valid, free tier). Setup window default updated too.
+- Added automatic fallback: if a saved model returns a 404 "model does not exist" error, the extension retries once with the provider default and persists the corrected model — so an already-saved deprecated model self-heals without user action. Non-model errors (401/403/network) are not retried.
+
 ## 0.3.2 — Fix AI API access (host permissions) and error detail
 
 - Fixed a systemic blocker: the extension had no host permissions for the AI API hosts and never requested them, so the background service worker could not reach Groq/Google/OpenAI at all — every key failed at the network level regardless of validity. Added required `host_permissions` for the three API hosts (removed the broad optional `https://*/*`).

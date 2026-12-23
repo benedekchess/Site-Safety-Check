@@ -35,13 +35,20 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     return entry.visitCount < MAX_VISITS && !entry.skipped;
   }
 
+  async function callAiWithModelFallback(apiKey, provider, model, prompt) {
+    const persist = aiSettings.apiProvider === provider && aiSettings.aiModel === model;
+    return Ai.callAIApiWithModelFallback(apiKey, provider, model, prompt, (dm) => {
+      if (persist) St.setAiModel(dm);
+    });
+  }
+
   async function scanPageWithAi(url, pageData) {
     if (!aiSettings.aiScanEnabled || !aiSettings.apiKey || !aiSettings.apiProvider) {
       return { verdict: 'unknown', confidence: 0, reasons: ['AI scanning not configured'], summary: 'No API key set.', rating: 2, label: 'Suspicious' };
     }
     const model = aiSettings.aiModel || (C.PROVIDERS[aiSettings.apiProvider] && C.PROVIDERS[aiSettings.apiProvider].defaultModel);
     const prompt = Ai.buildScanPrompt(pageData);
-    const result = await Ai.callAIApi(aiSettings.apiKey, aiSettings.apiProvider, model, prompt);
+    const result = await callAiWithModelFallback(aiSettings.apiKey, aiSettings.apiProvider, model, prompt);
     const rating = Ai.verdictToRating(result.verdict, result.confidence);
     const label = Ai.verdictToLabel(rating);
     return Object.assign({}, result, { rating, label });
@@ -129,7 +136,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
           try {
             const prov = C.PROVIDERS[msg && msg.provider];
             const model = msg && msg.model || (prov && prov.defaultModel);
-            const test = await Ai.callAIApi(msg && msg.key, msg && msg.provider, model, 'Say "ok" if you can read this.');
+            const test = await callAiWithModelFallback(msg && msg.key, msg && msg.provider, model, 'Say "ok" if you can read this.');
             return { ok: true, response: test.summary || test.raw || '' };
           } catch (e) { return { ok: false, error: e.message }; }
         }

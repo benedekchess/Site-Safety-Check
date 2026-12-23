@@ -68,6 +68,28 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     });
   }
 
+  function isModelNotFoundError(msg) {
+    return /404/.test(msg) && /does not exist|not found|no such model|unknown model/i.test(msg);
+  }
+
+  // Retry once with the provider default when the requested model doesn't exist
+  // (e.g. a deprecated model ID still saved in storage). onFallback(defaultModel)
+  // lets the caller persist the corrected model.
+  async function callAIApiWithModelFallback(apiKey, providerId, model, prompt, onFallback) {
+    const prov = PROVIDERS[providerId];
+    if (!prov) throw new Error('Unknown provider: ' + providerId);
+    const defaultModel = prov.defaultModel;
+    try {
+      return await callAIApi(apiKey, providerId, model, prompt);
+    } catch (e) {
+      if (defaultModel && model !== defaultModel && isModelNotFoundError(e.message)) {
+        if (onFallback) onFallback(defaultModel);
+        return callAIApi(apiKey, providerId, defaultModel, prompt);
+      }
+      throw e;
+    }
+  }
+
   function parseAIResponse(text) {
     try {
       const start = text.indexOf('{');
@@ -99,6 +121,6 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   }
 
   NS.ai = {
-    buildScanPrompt, callAIApi, parseAIResponse, verdictToRating, verdictToLabel,
+    buildScanPrompt, callAIApi, callAIApiWithModelFallback, isModelNotFoundError, parseAIResponse, verdictToRating, verdictToLabel,
   };
 })(globalThis.ScamShield = globalThis.ScamShield || {});
