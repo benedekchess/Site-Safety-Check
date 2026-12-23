@@ -34,17 +34,15 @@ Important: every fixture shares the registrable domain `localhost`. A visit is c
 
 ## Expected results
 
-Run the AI verdict checker:
+These fixtures are for manual AI validation: load the extension, configure an API key via the setup window, serve the fixtures, and visit each page (resetting visit counts between fixtures) to read the AI verdict (`safe` / `suspicious` / `dangerous`) with confidence and reasons.
 
-```sh
-node test-sites/compute-ratings.mjs
-```
-
-It writes `expected-risk.json` and `expected-risk.md`, listing each fixture's expected AI verdict and notes. Because results come from an external AI provider, these are guidelines, not exact assertions; compare against the key cases below.
+Notes:
+- `compute-ratings.mjs` is obsolete: it computes ratings with the pre-AI local heuristics (`scoring`/`review`/`signals`/`analyze`) and the deleted `data/blocklist.json`. Do not run it; it will fail.
+- AI results depend on the provider and model; the same fixture can return different verdicts/confidence across Groq, Google, and OpenAI.
+- All fixtures are `http://` on `localhost` (one registrable domain), so a fresh browser profile and **Reset visit counts** between fixtures are needed to scan all 20.
 
 ## Limitations
 
 - Static HTML only: no real countdown timers, blocking overlays, beforeunload traps, or dynamic DOM. Markers are represented by text and class names.
 - AI results depend on the provider and model; the same fixture can return different verdicts/confidence across Groq, Google, and OpenAI.
 - No blocklist hits: `localhost` is not on any blocklist.
-- All pages are `http://` on `localhost`.
