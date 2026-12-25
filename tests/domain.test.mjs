@@ -77,3 +77,14 @@ test('storage functions fail open without browser', async (t) => {
   assert.strictEqual((await storage.addSkip('x.com')).ok, true);
   assert.strictEqual(await storage.isSkipped('x.com'), false);
 });
+
+test('domain.isSearchPage skips search engines only', () => {
+  for (const url of ['https://www.google.com/search?q=shoes', 'https://google.hu/', 'https://www.bing.com/search?q=a',
+    'https://duckduckgo.com/?q=a', 'https://search.brave.com/search?q=a', 'https://search.yahoo.com/search?p=a']) {
+    assert.strictEqual(domain.isSearchPage(url), true, url);
+  }
+  for (const url of ['https://example.com/search?q=a', 'https://sites.google.com/view/x', 'https://google.com.evil.com/search',
+    'https://google.cm/', 'https://www.google.com/url?q=x', 'chrome://newtab']) {
+    assert.strictEqual(domain.isSearchPage(url), false, url);
+  }
+});

@@ -11,6 +11,7 @@
 
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
   if (window.top !== window) return;
+  if (D.isSearchPage(location.href)) return;
 
   var shieldHost = null;
   var modalHost = null;

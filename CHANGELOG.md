@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — No scans on searches
+
+- Search engine home and results pages are no longer scanned; sites opened from them still are.
+
 ## 0.4.0 — Themes and popup size
 
 - Setup window: Light, Dark, four Catppuccin themes and a custom theme with a color wheel.

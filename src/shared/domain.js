@@ -51,5 +51,27 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     if (sld.length >= 12 && !/[aeiou]{2,}/i.test(sld)) return true;
     return false;
   }
-  NS.domain = { isHttpUrl, isScannableUrl, normalizeHost, normalizeDomain, getRegistrableDomain, firstLabel, looksRandomOrHyphenated, MULTI_PART_SUFFIXES };
+  // Search engine home and results pages. Hosts and paths are matched exactly, so look-alike
+  // domains and user-hosted pages such as sites.google.com are still scanned.
+  const GOOGLE_HOST = /^(www\.)?google\.(com|co\.(uk|in|jp|nz|za|il)|com\.(au|br|mx|tr|ua)|at|be|bg|ca|ch|cz|de|dk|es|fi|fr|gr|hr|hu|ie|it|nl|no|pl|pt|ro|rs|ru|se|si|sk)$/;
+  const SEARCH_ENGINES = [
+    [GOOGLE_HOST, /^\/(search|webhp)?$/],
+    [/^(www\.)?bing\.com$/, /^\/((images\/|videos\/|news\/)?search)?$/],
+    [/^((www|html|lite)\.)?duckduckgo\.com$/, /^\/((html|lite)\/?)?$/],
+    [/^search\.brave\.com$/, /^\/(search|images|videos|news)?$/],
+    [/^(([a-z]{2}\.)?search\.yahoo\.com)$/, /^\/(search.*)?$/],
+    [/^(www\.)?ecosia\.org$/, /^\/(search|images|videos|news)?$/],
+    [/^(www\.)?startpage\.com$/, /^\/((sp|do)\/search)?$/],
+    [/^(www\.)?qwant\.com$/, /^\/$/],
+    [/^(www\.)?kagi\.com$/, /^\/search$/],
+    [/^(www\.)?yandex\.(com|ru)$/, /^\/(search\/?)?$/],
+    [/^(www\.)?baidu\.com$/, /^\/s?$/],
+  ];
+  function isSearchPage(value) {
+    if (!isHttpUrl(value)) return false;
+    const u = new URL(value);
+    const host = normalizeHost(u.hostname);
+    return SEARCH_ENGINES.some(([hosts, paths]) => hosts.test(host) && paths.test(u.pathname));
+  }
+  NS.domain = { isSearchPage, isHttpUrl, isScannableUrl, normalizeHost, normalizeDomain, getRegistrableDomain, firstLabel, looksRandomOrHyphenated, MULTI_PART_SUFFIXES };
 })(globalThis.ScamShield = globalThis.ScamShield || {});
