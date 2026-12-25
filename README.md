@@ -87,17 +87,6 @@ npm run build
 
 `npm run build` produces `extension files/scamshield-chromium.zip` and `extension files/scamshield-firefox.zip` (also copied to `dist/` as build intermediates) and verifies each package (manifest at the zip root, required files, target-specific manifest fields).
 
-## Localhost test fixtures
-
-`test-sites/` contains generated static pages.
-
-```
-node test-sites/generate.mjs   # regenerate fixtures
-cd test-sites && python3 -m http.server 8080
-```
-
-Load the extension, open `http://localhost:8080/...` fixtures, and reset visit counts in the popup between pages: all fixtures share the `localhost` domain, and the extension scans only the first 5 visits per domain.
-
 ## Screenshots
 
 ![Screenshot placeholder](docs/screenshot-placeholder.png)

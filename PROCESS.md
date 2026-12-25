@@ -34,7 +34,6 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 
 ## Next step
 - Manual QA: capture screenshots (popup with/without API key, setup window, warning modal, shield), load the rebuilt packages (unzip + Load unpacked on Chromium/Edge/Brave; Load Temporary Add-on on Firefox), configure an API key via the new setup window, smoke test AI scanning, then submit to stores per README (manual, no submission). For Brave/Chrome, select the folder that directly contains `manifest.json` (e.g. `dist/chromium` or the extracted `scamshield-chromium/` folder), not the parent staging folder.
-- 20-site validation: run `node test-sites/generate.mjs`, create/fix `test-sites/compute-ratings.mjs` without `data/blocklist.json` (deleted), verify ratings/distribution, add root README section, commit/push.
 
 ## Follow-up work (post-step-10)
 
