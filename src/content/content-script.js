@@ -15,6 +15,7 @@
   var shieldHost = null;
   var modalHost = null;
   var cssPromise = null;
+  var theme = NS.theme.normalize(null);
 
   function fetchCss() {
     if (cssPromise) return cssPromise;
@@ -35,6 +36,7 @@
     var host = document.createElement('div');
     host.id = 'scamshield-shield';
     host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;margin:0;padding:0;border:none;';
+    NS.theme.apply(host, theme);
     var shadow = host.attachShadow({ mode: 'closed' });
     shadow.innerHTML = '<style>' + (css || '') + '</style><div class="ss-shield" role="status" aria-live="polite"><div class="ss-spinner"></div><p>' + NS.i18n.scanningAi + '</p></div>';
     (document.documentElement || document).appendChild(host);
@@ -86,6 +88,7 @@
     var host = document.createElement('div');
     host.id = 'scamshield-modal';
     host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;margin:0;padding:0;border:none;';
+    NS.theme.apply(host, theme);
     var shadow = host.attachShadow({ mode: 'closed' });
     var rating = result.rating || 1;
     var label = result.label || 'Suspicious';
@@ -94,9 +97,9 @@
     var buttons = '<button id="ss-continue">' + NS.i18n.continueButton + '</button><button id="ss-skip">' + NS.i18n.skipButton + '</button>';
     var isDangerous = rating >= 4;
     var isSuspicious = rating >= 2;
-    var borderColor = isDangerous ? '#c62828' : (isSuspicious ? '#f57c00' : '#2e7d32');
+    var borderColor = isDangerous ? 'var(--ss-danger)' : (isSuspicious ? 'var(--ss-warning)' : 'var(--ss-safe)');
     var posStyle = positionStyle(position);
-    shadow.innerHTML = '<style>.ss-card{max-width:420px;padding:20px;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;position:fixed;top:20px;z-index:2147483648;' + posStyle + 'border-color:' + borderColor + ';}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-rating{font-size:15px;color:#1a1a1a;}.ss-card ul{margin:4px 0;padding-left:18px;text-align:left;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-card li{color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}.ss-buttons button#ss-skip{background:#f5f5f5;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="' + escapeText(label) + '"><div class="ss-card"><h2>' + NS.i18n.modalTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — ' + escapeText(label) + '</div>' + (summary ? '<p style="color:#1a1a1a;margin:4px 0">' + escapeText(summary) + '</p>' : '') + (reasonsHtml ? '<ul>' + reasonsHtml + '</ul>' : '') + '<div class="ss-buttons">' + buttons + '</div></div></div>';
+    shadow.innerHTML = '<style>.ss-card{max-width:420px;padding:20px;border:1px solid var(--ss-border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:var(--ss-bg);color:var(--ss-text);zoom:var(--ss-scale);max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:10px;position:fixed;top:20px;z-index:2147483648;' + posStyle + 'border-color:' + borderColor + ';}.ss-card h2{margin:0 0 8px;font-size:18px;color:var(--ss-text);}.ss-rating{font-size:15px;color:var(--ss-text);}.ss-card ul{margin:4px 0;padding-left:18px;text-align:left;color:var(--ss-text);}.ss-card p{margin:4px 0;color:var(--ss-text);}.ss-card li{color:var(--ss-text);}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid var(--ss-border);background:var(--ss-button);color:var(--ss-button-text);padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="' + escapeText(label) + '"><div class="ss-card"><h2>' + NS.i18n.modalTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — ' + escapeText(label) + '</div>' + (summary ? '<p style="color:var(--ss-text);margin:4px 0">' + escapeText(summary) + '</p>' : '') + (reasonsHtml ? '<ul>' + reasonsHtml + '</ul>' : '') + '<div class="ss-buttons">' + buttons + '</div></div></div>';
     (document.documentElement || document).appendChild(host);
     modalHost = host;
     var btnContinue = shadow.querySelector('#ss-continue');
@@ -113,11 +116,12 @@
     var host = document.createElement('div');
     host.id = 'scamshield-modal';
     host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;margin:0;padding:0;border:none;';
+    NS.theme.apply(host, theme);
     var shadow = host.attachShadow({ mode: 'closed' });
     var rating = result.rating || 1;
     var summary = result.summary || '';
     var buttons = '<button id="ss-ok">' + NS.i18n.safeButton + '</button>';
-    shadow.innerHTML = '<style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");.ss-backdrop{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;animation:ss-fade .25s ease-out;}.ss-card{max-width:400px;width:100%;padding:28px 24px;border-radius:18px;box-shadow:0 12px 40px rgba(31,122,90,.18),0 2px 8px rgba(0,0,0,.06);background:#ffffff;color:#1a2e2a;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font-family:"Inter",system-ui,-apple-system,sans-serif;animation:ss-pop .3s cubic-bezier(.2,.8,.2,1);}.ss-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#a8e6cf,#56c596);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 6px 16px rgba(86,197,150,.35);}.ss-card h2{margin:6px 0 0;font-size:20px;font-weight:700;color:#1a2e2a;}.ss-rating{font-size:14px;font-weight:500;color:#4a7c6f;}.ss-card p{margin:4px 0;color:#4a5a56;font-size:14px;line-height:1.5;}.ss-buttons{margin-top:8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;}.ss-buttons button{border:none;border-radius:12px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;}.ss-ok{background:linear-gradient(135deg,#56c596,#3aab7b);color:#fff;box-shadow:0 4px 12px rgba(86,197,150,.35);}.ss-ok:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(86,197,150,.45);}.ss-ok:active{transform:translateY(0);}.ss-modal{background:rgba(20,40,35,.35);backdrop-filter:blur(2px);}@keyframes ss-fade{from{opacity:0;}to{opacity:1;}}@keyframes ss-pop{from{opacity:0;transform:scale(.92) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}@media (max-width:420px){.ss-card{padding:22px 18px;}.ss-card h2{font-size:18px;}}</style><div class="ss-modal ss-backdrop" role="alertdialog" aria-modal="true" aria-label="Safe"><div class="ss-card"><div class="ss-icon">🛡️</div><h2>Site Safety Check</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — Looking good!</div>' + (summary ? '<p>' + escapeText(summary) + '</p>' : '') + '<p>Our AI considers this website safe based on its current assessment.</p><div class="ss-buttons"><button id="ss-ok" class="ss-ok">Got it!</button></div></div></div>';
+    shadow.innerHTML = '<style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");.ss-backdrop{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;animation:ss-fade .25s ease-out;}.ss-card{max-width:400px;width:100%;padding:28px 24px;border-radius:18px;box-shadow:0 12px 40px rgba(31,122,90,.18),0 2px 8px rgba(0,0,0,.06);background:var(--ss-bg);color:var(--ss-text);border:2px solid var(--ss-safe);zoom:var(--ss-scale);max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font-family:"Inter",system-ui,-apple-system,sans-serif;animation:ss-pop .3s cubic-bezier(.2,.8,.2,1);}.ss-icon{width:56px;height:56px;border-radius:50%;background:var(--ss-safe);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--ss-banner-text);box-shadow:0 6px 16px rgba(86,197,150,.35);}.ss-card h2{margin:6px 0 0;font-size:20px;font-weight:700;color:var(--ss-text);}.ss-rating{font-size:14px;font-weight:500;color:var(--ss-muted);}.ss-card p{margin:4px 0;color:var(--ss-text);font-size:14px;line-height:1.5;}.ss-buttons{margin-top:8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;}.ss-buttons button{border:none;border-radius:12px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;}.ss-ok{background:var(--ss-accent);color:var(--ss-accent-text);box-shadow:0 4px 12px rgba(86,197,150,.35);}.ss-ok:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(86,197,150,.45);}.ss-ok:active{transform:translateY(0);}.ss-modal{background:color-mix(in srgb,var(--ss-backdrop) 35%,transparent);backdrop-filter:blur(2px);}@keyframes ss-fade{from{opacity:0;}to{opacity:1;}}@keyframes ss-pop{from{opacity:0;transform:scale(.92) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}@media (max-width:420px){.ss-card{padding:22px 18px;}.ss-card h2{font-size:18px;}}</style><div class="ss-modal ss-backdrop" role="alertdialog" aria-modal="true" aria-label="Safe"><div class="ss-card"><div class="ss-icon">🛡️</div><h2>Site Safety Check</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — Looking good!</div>' + (summary ? '<p>' + escapeText(summary) + '</p>' : '') + '<p>Our AI considers this website safe based on its current assessment.</p><div class="ss-buttons"><button id="ss-ok" class="ss-ok">Got it!</button></div></div></div>';
     (document.documentElement || document).appendChild(host);
     modalHost = host;
     var btnOk = shadow.querySelector('#ss-ok');
@@ -132,8 +136,9 @@
     var host = document.createElement('div');
     host.id = 'scamshield-modal';
     host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;margin:0;padding:0;border:none;';
+    NS.theme.apply(host, theme);
     var shadow = host.attachShadow({ mode: 'closed' });
-    shadow.innerHTML = '<style>.ss-card{max-width:420px;margin:auto;padding:20px;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}</style><div class="ss-modal" role="alertdialog" aria-modal="true"><div class="ss-card"><h2>' + NS.i18n.apiKeyMissingTitle + '</h2><p>' + NS.i18n.apiKeyMissingBody + '</p><div class="ss-buttons"><button id="ss-continue">' + NS.i18n.continueButton + '</button></div></div></div>';
+    shadow.innerHTML = '<style>.ss-card{max-width:420px;margin:auto;padding:20px;border:1px solid var(--ss-border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:var(--ss-bg);color:var(--ss-text);zoom:var(--ss-scale);max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:10px;}.ss-card h2{margin:0 0 8px;font-size:18px;color:var(--ss-text);}.ss-card p{margin:4px 0;color:var(--ss-text);}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid var(--ss-border);background:var(--ss-button);color:var(--ss-button-text);padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}</style><div class="ss-modal" role="alertdialog" aria-modal="true"><div class="ss-card"><h2>' + NS.i18n.apiKeyMissingTitle + '</h2><p>' + NS.i18n.apiKeyMissingBody + '</p><div class="ss-buttons"><button id="ss-continue">' + NS.i18n.continueButton + '</button></div></div></div>';
     (document.documentElement || document).appendChild(host);
     modalHost = host;
     var btnContinue = shadow.querySelector('#ss-continue');
@@ -141,6 +146,10 @@
   }
 
   function main() {
+    NS.theme.load().then(function (loaded) { theme = loaded; start(); });
+  }
+
+  function start() {
     var domain = D.getRegistrableDomain(location.href);
     St.getVisitCount(domain).then(function (count) {
       return St.isSkipped(domain).then(function (skipped) {

@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   var browser = globalThis.browser;
+  var NS = globalThis.ScamShield;
   var root = document.getElementById('ss-root');
   var MASK = '••••••••';
 
@@ -57,14 +58,14 @@
     // key when the field still shows the mask, so a saved key can be validated without
     // re-typing it.
     parts.push('<label style="display:block;font-size:12px;margin-bottom:2px">API key</label>');
-    parts.push('<input type="password" id="ss-api-key" placeholder="Paste your API key" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + (hasKey ? MASK : '') + '">');
-    parts.push('<div id="ss-key-hint" style="font-size:11px;color:#666;margin-top:4px">' + (hasKey ? 'Key is set. Type a new key to replace it, or leave as is to keep it.' : 'Paste a key from Groq or Google.') + '</div>');
+    parts.push('<input type="password" id="ss-api-key" placeholder="Paste your API key" style="width:100%;padding:6px;font-size:12px;border:1px solid var(--ss-border);border-radius:4px;" value="' + (hasKey ? MASK : '') + '">');
+    parts.push('<div id="ss-key-hint" style="font-size:11px;color:var(--ss-muted);margin-top:4px">' + (hasKey ? 'Key is set. Type a new key to replace it, or leave as is to keep it.' : 'Paste a key from Groq or Google.') + '</div>');
     parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Provider</label>');
-    parts.push('<select id="ss-provider" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;">' + providerOptions(provider) + '</select>');
+    parts.push('<select id="ss-provider" style="width:100%;padding:6px;font-size:12px;border:1px solid var(--ss-border);border-radius:4px;">' + providerOptions(provider) + '</select>');
     parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px">Model</label>');
-    parts.push('<input type="text" id="ss-model" placeholder="default model" style="width:100%;padding:6px;font-size:12px;border:1px solid #ccc;border-radius:4px;" value="' + escapeText(model) + '">');
+    parts.push('<input type="text" id="ss-model" placeholder="default model" style="width:100%;padding:6px;font-size:12px;border:1px solid var(--ss-border);border-radius:4px;" value="' + escapeText(model) + '">');
     parts.push('<label style="display:block;font-size:12px;margin-top:8px;margin-bottom:2px"><input type="checkbox" id="ss-ai-enabled" ' + (enabled ? 'checked' : '') + '> Enable AI scanning</label>');
-    parts.push('<div style="font-size:11px;color:#666;margin-top:2px">Send page content to your AI provider for safety analysis.</div>');
+    parts.push('<div style="font-size:11px;color:var(--ss-muted);margin-top:2px">Send page content to your AI provider for safety analysis.</div>');
     parts.push('<div id="ss-key-status" style="font-size:11px;margin-top:6px"></div>');
     parts.push('<div style="margin-top:8px"><button id="ss-set-key" class="primary">Save API key</button> <button id="ss-test-key">Test key</button> <button id="ss-remove-key" class="danger">Remove key</button></div>');
     parts.push('<div style="margin-top:8px"><button id="ss-open-setup">Open setup window</button></div>');
@@ -83,31 +84,19 @@
     var skips = await loadSkipDomains();
     var result = await loadLastResult();
     var parts = [];
-    root.style.backgroundColor = '';
-    root.style.color = '';
-    document.body.style.backgroundColor = '';
-    document.body.style.color = '';
+    NS.theme.apply(document.documentElement, await NS.theme.load());
+    document.body.style.background = '';
     parts.push('<h2>Site Safety Check</h2>');
     parts.push(renderApiKeySection(ai));
     if (result) {
       var rating = result.rating || 1;
       var unsafe = rating >= 3;
-      if (unsafe) {
-        root.style.backgroundColor = '#b00020';
-        root.style.color = '#fff';
-        document.body.style.backgroundColor = '#b00020';
-        document.body.style.color = '#fff';
-      } else {
-        root.style.backgroundColor = '#2e7d32';
-        root.style.color = '#fff';
-        document.body.style.backgroundColor = '#2e7d32';
-        document.body.style.color = '#fff';
-      }
+      document.body.style.background = unsafe ? 'var(--ss-danger)' : 'var(--ss-safe)';
       parts.push('<div class="section"><div style="font-size:13px">Latest scan for <strong>' + escapeText(result.domain) + '</strong></div><span class="badge ' + badgeClass(rating) + '">' + escapeText(result.label) + ' (' + rating + '/5)</span>');
-      if (unsafe) parts.push('<div style="margin-top:6px;font-size:13px;font-weight:600">' + escapeText('This site is not safe. Proceed with caution!') + '</div>');
+      if (unsafe) parts.push('<div style="margin-top:6px;font-size:13px;font-weight:600;color:var(--ss-danger)">' + escapeText('This site is not safe. Proceed with caution!') + '</div>');
       if (result.aiResult && result.aiResult.summary) parts.push('<div style="margin-top:4px;font-size:12px">' + escapeText(result.aiResult.summary) + '</div>');
       if (result.reasons && result.reasons.length) parts.push('<ul style="margin:6px 0 0;padding-left:16px;font-size:12px;text-align:left">' + result.reasons.map(function (r) { return '<li>' + escapeText(r) + '</li>'; }).join('') + '</ul>');
-      parts.push('<div style="font-size:11px;color:#666;margin-top:6px">Scanned ' + escapeText(result.scannedAt || '') + '</div>');
+      parts.push('<div style="font-size:11px;color:var(--ss-muted);margin-top:6px">Scanned ' + escapeText(result.scannedAt || '') + '</div>');
       parts.push('</div>');
     } else {
       parts.push('<div class="section"><span class="empty">No scan result for this site yet.</span></div>');
@@ -142,7 +131,7 @@
     }
     function setKeyStatus(msg, ok) {
       keyStatus.textContent = msg;
-      keyStatus.style.color = ok ? '#2e7d32' : '#b00020';
+      keyStatus.style.color = ok ? 'var(--ss-safe)' : 'var(--ss-danger)';
     }
 
     if (keyInput) keyInput.addEventListener('focus', function () {
@@ -170,7 +159,7 @@
       var k = effectiveKey();
       if (!k) { setKeyStatus('Enter a key first.', false); return; }
       keyStatus.textContent = 'Testing…';
-      keyStatus.style.color = '#666';
+      keyStatus.style.color = 'var(--ss-muted)';
       send('TEST_API_KEY', { key: k, provider: providerSelect.value, model: modelInput.value.trim() || undefined }).then(function (res) {
         if (res.ok) setKeyStatus('API key works.', true);
         else setKeyStatus('Test failed: ' + (res.error || 'unknown'), false);

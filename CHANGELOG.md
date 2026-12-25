@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — Themes and popup size
+
+- Setup window: Light, Dark, four Catppuccin themes and a custom theme with a color wheel.
+- Popup size slider (80–150%) for the toolbar popup, in-page popups and warning page.
+
 ## 0.3.9 — Popup and warning redesign
 
 - Redesigned the safe-site popup (centered card, shield icon, "Got it!" button).

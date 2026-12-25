@@ -36,6 +36,33 @@
     </div>
 
     <div class="section">
+      <h2>Appearance</h2>
+      <p class="desc">Choose a theme and popup size. Changes are saved automatically.</p>
+      <div id="ss-themes" class="themes"></div>
+      <label class="field-label" for="ss-scale">Popup size: <span id="ss-scale-value">100%</span></label>
+      <input type="range" id="ss-scale" min="80" max="150" step="5" value="100">
+      <div id="ss-custom" hidden>
+        <p class="desc">Pick an object, then choose its color on the wheel.</p>
+        <div id="ss-objects" class="objects"></div>
+        <div class="picker">
+          <canvas id="ss-wheel" width="200" height="200" aria-label="Color wheel"></canvas>
+          <div class="picker-fields">
+            <label class="field-label" for="ss-brightness">Brightness</label>
+            <input type="range" id="ss-brightness" min="0" max="100">
+            <div class="rgb">
+              <label>R<input type="number" id="ss-r" min="0" max="255"></label>
+              <label>G<input type="number" id="ss-g" min="0" max="255"></label>
+              <label>B<input type="number" id="ss-b" min="0" max="255"></label>
+            </div>
+            <p class="desc" id="ss-hex"></p>
+            <button type="button" id="ss-reset-custom">Reset custom colors</button>
+          </div>
+        </div>
+      </div>
+      <div class="preview"><strong>Popup preview</strong><p>This is how your popup will look.</p><span>This site seems safe</span> <button type="button" class="primary">Button</button></div>
+    </div>
+
+    <div class="section">
       <h2>Providers with free API keys</h2>
       <div id="ss-provider-links" class="links"></div>
     </div>
@@ -48,5 +75,7 @@
 </div>
 <script src="../vendor/browser-polyfill.min.js"></script>
 <script src="setup.js"></script>
+<script src="../shared/theme.js"></script>
+<script src="theme-settings.js"></script>
 </body>
 </html>

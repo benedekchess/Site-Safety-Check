@@ -12,13 +12,13 @@ const EXTENSION_FILES = path.join(ROOT, 'extension files');
 
 const SHARED = [
   'src/shared/constants.js',
+  'src/shared/theme.js',
   'src/shared/domain.js',
   'src/shared/storage.js',
   'src/shared/messages.js',
   'src/shared/i18n-text.js',
   'src/shared/ai.js',
 ];
-const POPUP_SHARED = SHARED.slice(0, 6); // constants, domain, storage, messages, i18n-text, ai
 
 function resolve(p) { return String(p).startsWith('/') ? p : path.join(ROOT, p); }
 function read(p) { return fs.readFileSync(resolve(p), 'utf8'); }
@@ -61,6 +61,8 @@ const REQUIRED_FILES = [
   'popup/popup.html',
   'setup/setup.html',
   'setup/setup.js',
+  'setup/theme-settings.js',
+  'shared/theme.js',
   'icons/icon-128.png',
 ];
 
@@ -100,8 +102,8 @@ function zipDir(dir, zipPath) {
 
     concat([...SHARED, 'src/background/background.js', 'src/background/service-worker.js'], path.join(distRoot, 'background/service-worker.js'));
     concat([...SHARED, 'src/content/content-script.js'], path.join(distRoot, 'content/content-script.js'));
-    concat([...POPUP_SHARED, 'src/popup/popup.js'], path.join(distRoot, 'popup/popup.js'));
-    concat([...POPUP_SHARED, 'src/warning/warning.js'], path.join(distRoot, 'warning/warning.js'));
+    concat([...SHARED, 'src/popup/popup.js'], path.join(distRoot, 'popup/popup.js'));
+    concat([...SHARED, 'src/warning/warning.js'], path.join(distRoot, 'warning/warning.js'));
 
     const manifest = read(`manifests/manifest.${t}.json`);
     write(path.join(distRoot, 'manifest.json'), manifest);
