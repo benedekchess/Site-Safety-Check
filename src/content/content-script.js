@@ -1,0 +1,173 @@
+(function () {
+  'use strict';
+  var NS = globalThis.ScamShield;
+  if (!NS) return;
+  var browser = globalThis.browser;
+  var D = NS.domain;
+  var St = NS.storage;
+  var M = NS.messages;
+  var C = NS.constants;
+  var MAX_VISITS = C.MAX_VISITS_BEFORE_TRUST;
+
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  if (window.top !== window) return;
+
+  var shieldHost = null;
+  var modalHost = null;
+  var cssPromise = null;
+
+  function fetchCss() {
+    if (cssPromise) return cssPromise;
+    cssPromise = (function () {
+      try {
+        return fetch(browser.runtime.getURL('content/warning.css')).then(function (r) { return r.text(); });
+      } catch (e) { return Promise.resolve(''); }
+    })();
+    return cssPromise;
+  }
+
+  function removeNode(node) {
+    if (node) { try { node.remove(); } catch (e) {} }
+  }
+
+  function showShield(css) {
+    if (shieldHost) return;
+    var host = document.createElement('div');
+    host.id = 'scamshield-shield';
+    host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;margin:0;padding:0;border:none;';
+    var shadow = host.attachShadow({ mode: 'closed' });
+    shadow.innerHTML = '<style>' + (css || '') + '</style><div class="ss-shield" role="status" aria-live="polite"><div class="ss-spinner"></div><p>' + NS.i18n.scanningAi + '</p></div>';
+    (document.documentElement || document).appendChild(host);
+    shieldHost = host;
+  }
+
+  function removeShield() { removeNode(shieldHost); shieldHost = null; }
+
+  function collectPageData() {
+    var links = [];
+    var anchors = document.querySelectorAll('a[href]');
+    var n = Math.min(anchors.length, 500);
+    for (var i = 0; i < n; i++) {
+      var a = anchors[i];
+      var href = a.href;
+      if (!href) continue;
+      links.push({ text: (a.textContent || '').trim().slice(0, 200), url: href });
+    }
+    var html = '';
+    try { html = document.documentElement.outerHTML.slice(0, 300000); } catch (e) {}
+    var text = '';
+    try { text = (document.body ? document.body.innerText : '').slice(0, 100000); } catch (e) {}
+    var title = '';
+    try {
+      var t = document.querySelector('title');
+      if (t) title = t.textContent.trim();
+    } catch {}
+    return {
+      url: location.href, https: location.protocol === 'https:',
+      title: title, links: links, text: text, html: html,
+    };
+  }
+
+  function escapeText(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function positionStyle(position) {
+    switch (position) {
+      case 'top-center': return 'left:50%;transform:translateX(-50%);';
+      case 'top-right': return 'right:20px;';
+      case 'top-left':
+      default: return 'left:20px;';
+    }
+  }
+
+  function showModal(result, position) {
+    if (modalHost) return;
+    var host = document.createElement('div');
+    host.id = 'scamshield-modal';
+    host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;margin:0;padding:0;border:none;';
+    var shadow = host.attachShadow({ mode: 'closed' });
+    var rating = result.rating || 1;
+    var label = result.label || 'Suspicious';
+    var reasonsHtml = (result.reasons || []).map(function (r) { return '<li>' + escapeText(r) + '</li>'; }).join('');
+    var summary = result.summary || '';
+    var buttons = '<button id="ss-continue">' + NS.i18n.continueButton + '</button><button id="ss-skip">' + NS.i18n.skipButton + '</button>';
+    var isDangerous = rating >= 4;
+    var isSuspicious = rating >= 2;
+    var borderColor = isDangerous ? '#c62828' : (isSuspicious ? '#f57c00' : '#2e7d32');
+    var posStyle = positionStyle(position);
+    shadow.innerHTML = '<style>.ss-card{max-width:420px;padding:20px;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;position:fixed;top:20px;z-index:2147483648;' + posStyle + 'border-color:' + borderColor + ';}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-rating{font-size:15px;color:#1a1a1a;}.ss-card ul{margin:4px 0;padding-left:18px;text-align:left;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-card li{color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}.ss-buttons button#ss-skip{background:#f5f5f5;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="' + escapeText(label) + '"><div class="ss-card"><h2>' + NS.i18n.modalTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — ' + escapeText(label) + '</div>' + (summary ? '<p style="color:#1a1a1a;margin:4px 0">' + escapeText(summary) + '</p>' : '') + (reasonsHtml ? '<ul>' + reasonsHtml + '</ul>' : '') + '<div class="ss-buttons">' + buttons + '</div></div></div>';
+    (document.documentElement || document).appendChild(host);
+    modalHost = host;
+    var btnContinue = shadow.querySelector('#ss-continue');
+    var btnSkip = shadow.querySelector('#ss-skip');
+    if (btnContinue) btnContinue.addEventListener('click', function () { removeNode(modalHost); modalHost = null; });
+    if (btnSkip) btnSkip.addEventListener('click', function () {
+      browser.runtime.sendMessage({ type: M.SKIP_DOMAIN, domain: result.domain }).then(function () { removeNode(modalHost); modalHost = null; });
+    });
+    host.addEventListener('keydown', function (e) { if (e.key === 'Escape') { btnContinue && btnContinue.click(); } });
+  }
+
+  function showSafeModal(result, position) {
+    if (modalHost) return;
+    var host = document.createElement('div');
+    host.id = 'scamshield-modal';
+    host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;margin:0;padding:0;border:none;';
+    var shadow = host.attachShadow({ mode: 'closed' });
+    var rating = result.rating || 1;
+    var summary = result.summary || '';
+    var buttons = '<button id="ss-ok">' + NS.i18n.safeButton + '</button>';
+    shadow.innerHTML = '<style>.ss-card{max-width:420px;padding:20px;border:1px solid #2e7d32;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;position:fixed;top:20px;z-index:2147483648;' + positionStyle(position) + '}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-rating{font-size:15px;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="Safe"><div class="ss-card"><h2>' + NS.i18n.safeTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — Safe</div>' + (summary ? '<p style="color:#1a1a1a;margin:4px 0">' + escapeText(summary) + '</p>' : '') + '<p style="color:#1a1a1a;margin:4px 0">' + NS.i18n.safeBody + '</p><div class="ss-buttons">' + buttons + '</div></div></div>';
+    (document.documentElement || document).appendChild(host);
+    modalHost = host;
+    var btnOk = shadow.querySelector('#ss-ok');
+    if (btnOk) btnOk.addEventListener('click', function () { removeNode(modalHost); modalHost = null; });
+    host.addEventListener('keydown', function (e) { if (e.key === 'Escape') { btnOk && btnOk.click(); } });
+  }
+
+  function removeModal() { removeNode(modalHost); modalHost = null; }
+
+  function showNoApiKeyModal() {
+    if (modalHost) return;
+    var host = document.createElement('div');
+    host.id = 'scamshield-modal';
+    host.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;margin:0;padding:0;border:none;';
+    var shadow = host.attachShadow({ mode: 'closed' });
+    shadow.innerHTML = '<style>.ss-card{max-width:420px;margin:auto;padding:20px;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}</style><div class="ss-modal" role="alertdialog" aria-modal="true"><div class="ss-card"><h2>' + NS.i18n.apiKeyMissingTitle + '</h2><p>' + NS.i18n.apiKeyMissingBody + '</p><div class="ss-buttons"><button id="ss-continue">' + NS.i18n.continueButton + '</button></div></div></div>';
+    (document.documentElement || document).appendChild(host);
+    modalHost = host;
+    var btnContinue = shadow.querySelector('#ss-continue');
+    if (btnContinue) btnContinue.addEventListener('click', function () { removeNode(modalHost); modalHost = null; });
+  }
+
+  function main() {
+    var domain = D.getRegistrableDomain(location.href);
+    St.getVisitCount(domain).then(function (count) {
+      return St.isSkipped(domain).then(function (skipped) {
+        return St.getAiSettings().then(function (aiSettings) {
+          var shouldScan = count < MAX_VISITS && !skipped && D.isScannableUrl(location.href) && aiSettings.aiScanEnabled && aiSettings.apiKey;
+          if (!shouldScan) {
+            if (!aiSettings.aiScanEnabled || !aiSettings.apiKey) {
+              showNoApiKeyModal();
+            }
+            return;
+          }
+          fetchCss().then(function (css) {
+            showShield(css);
+            var facts = collectPageData();
+            browser.runtime.sendMessage({ type: M.SCAN_PAGE_WITH_AI, url: location.href, pageFacts: { domFacts: { links: facts.links, text: facts.text }, html: facts.html } }).then(function (result) {
+              removeShield();
+              var position = 'top-center';
+              if (result && result.rating >= 2) showModal(result, position);
+              else if (result && result.rating === 1) showSafeModal(result, position);
+            }).catch(function (e) {
+              removeShield();
+            });
+          });
+        });
+      });
+    });
+  }
+
+  main();
+})();

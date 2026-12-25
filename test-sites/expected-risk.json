@@ -1,0 +1,625 @@
+{
+  "generatedBy": "test-sites/compute-ratings.mjs",
+  "baseUrl": "http://localhost:8080/",
+  "note": "All fixtures are http://localhost, so httpsMissing adds 2 points and the minimum possible rating is 2. localhost counts as one registrable domain; reset visits between sites in a real browser session (MAX_VISITS_BEFORE_TRUST = 5).",
+  "summary": {
+    "count": 20,
+    "distribution": {
+      "1": 0,
+      "2": 4,
+      "3": 4,
+      "4": 6,
+      "5": 6
+    },
+    "minRating": 2,
+    "maxRating": 5
+  },
+  "results": [
+    {
+      "file": "s01-clean.html",
+      "url": "http://localhost:8080/s01-clean.html",
+      "points": 2,
+      "rating": 2,
+      "label": "Slightly suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s02-clean-links.html",
+      "url": "http://localhost:8080/s02-clean-links.html",
+      "points": 2,
+      "rating": 2,
+      "label": "Slightly suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s03-pressure.html",
+      "url": "http://localhost:8080/s03-pressure.html",
+      "points": 4,
+      "rating": 3,
+      "label": "Suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses urgent, high-pressure language."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s04-countdown.html",
+      "url": "http://localhost:8080/s04-countdown.html",
+      "points": 7,
+      "rating": 4,
+      "label": "Very suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": true,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses a countdown or expiry timer to pressure visitors.",
+        "The page uses urgent, high-pressure language."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s05-discount.html",
+      "url": "http://localhost:8080/s05-discount.html",
+      "points": 5,
+      "rating": 3,
+      "label": "Suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": false,
+        "largeDiscount": true,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page advertises a very large discount."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s06-missing.html",
+      "url": "http://localhost:8080/s06-missing.html",
+      "points": 3,
+      "rating": 2,
+      "label": "Slightly suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": true,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page has no privacy policy, terms, or contact information."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s07-fake-redirect.html",
+      "url": "http://localhost:8080/s07-fake-redirect.html",
+      "points": 6,
+      "rating": 4,
+      "label": "Very suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": true,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page has buttons that link to a different domain."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s08-countdown-pressure.html",
+      "url": "http://localhost:8080/s08-countdown-pressure.html",
+      "points": 7,
+      "rating": 4,
+      "label": "Very suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": true,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses a countdown or expiry timer to pressure visitors.",
+        "The page uses urgent, high-pressure language."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s09-discount-pressure.html",
+      "url": "http://localhost:8080/s09-discount-pressure.html",
+      "points": 7,
+      "rating": 4,
+      "label": "Very suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": false,
+        "largeDiscount": true,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses urgent, high-pressure language.",
+        "The page advertises a very large discount."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s10-fake-redirect-countdown.html",
+      "url": "http://localhost:8080/s10-fake-redirect-countdown.html",
+      "points": 11,
+      "rating": 5,
+      "label": "Very suspicious, known dangerous",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": true,
+        "fakeRedirect": true,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses a countdown or expiry timer to pressure visitors.",
+        "The page has buttons that link to a different domain.",
+        "The page uses urgent, high-pressure language."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s11-pressure-missing.html",
+      "url": "http://localhost:8080/s11-pressure-missing.html",
+      "points": 5,
+      "rating": 3,
+      "label": "Suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": true,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses urgent, high-pressure language.",
+        "The page has no privacy policy, terms, or contact information."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s12-discount-missing.html",
+      "url": "http://localhost:8080/s12-discount-missing.html",
+      "points": 6,
+      "rating": 4,
+      "label": "Very suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": true,
+        "largeDiscount": true,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page has no privacy policy, terms, or contact information.",
+        "The page advertises a very large discount."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s13-fake-redirect-pressure.html",
+      "url": "http://localhost:8080/s13-fake-redirect-pressure.html",
+      "points": 8,
+      "rating": 5,
+      "label": "Very suspicious, known dangerous",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": true,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page has buttons that link to a different domain.",
+        "The page uses urgent, high-pressure language."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s14-countdown-discount-pressure-missing.html",
+      "url": "http://localhost:8080/s14-countdown-discount-pressure-missing.html",
+      "points": 11,
+      "rating": 5,
+      "label": "Very suspicious, known dangerous",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": true,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": true,
+        "largeDiscount": true,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses a countdown or expiry timer to pressure visitors.",
+        "The page uses urgent, high-pressure language.",
+        "The page has no privacy policy, terms, or contact information.",
+        "The page advertises a very large discount."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s15-product-bad-reviews.html",
+      "url": "http://localhost:8080/s15-product-bad-reviews.html",
+      "points": 4,
+      "rating": 3,
+      "label": "Suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": true
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "Customer reviews on the site show a high complaint rate."
+      ],
+      "productPage": true,
+      "trust": "Low",
+      "review": {
+        "total": 2,
+        "oneStar": 2,
+        "twoStar": 0,
+        "complaints": 2,
+        "complaintRate": 1,
+        "trust": "Low",
+        "warning": true,
+        "summary": "Checked 2 one-star and 0 two-star reviews.",
+        "reviews": [
+          {
+            "rating": 1,
+            "text": "The item never arrived and was lost in transit.",
+            "nonDelivery": true,
+            "mismatch": false,
+            "matchedPhrases": [
+              "never arrived",
+              "lost in transit"
+            ]
+          },
+          {
+            "rating": 1,
+            "text": "Fake item, not as described.",
+            "nonDelivery": false,
+            "mismatch": true,
+            "matchedPhrases": [
+              "not as described",
+              "fake"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "file": "s16-pressure-countdown-missing.html",
+      "url": "http://localhost:8080/s16-pressure-countdown-missing.html",
+      "points": 8,
+      "rating": 5,
+      "label": "Very suspicious, known dangerous",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": true,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": true,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses a countdown or expiry timer to pressure visitors.",
+        "The page uses urgent, high-pressure language.",
+        "The page has no privacy policy, terms, or contact information."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s17-clean-external.html",
+      "url": "http://localhost:8080/s17-clean-external.html",
+      "points": 2,
+      "rating": 2,
+      "label": "Slightly suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": false,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s18-discount-countdown.html",
+      "url": "http://localhost:8080/s18-discount-countdown.html",
+      "points": 10,
+      "rating": 5,
+      "label": "Very suspicious, known dangerous",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": true,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": false,
+        "largeDiscount": true,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses a countdown or expiry timer to pressure visitors.",
+        "The page uses urgent, high-pressure language.",
+        "The page advertises a very large discount."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s19-fake-redirect-missing.html",
+      "url": "http://localhost:8080/s19-fake-redirect-missing.html",
+      "points": 7,
+      "rating": 4,
+      "label": "Very suspicious",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": true,
+        "obstructiveScript": false,
+        "pressure": false,
+        "missingPolicies": true,
+        "largeDiscount": false,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page has buttons that link to a different domain.",
+        "The page has no privacy policy, terms, or contact information."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    },
+    {
+      "file": "s20-pressure-discount-missing.html",
+      "url": "http://localhost:8080/s20-pressure-discount-missing.html",
+      "points": 8,
+      "rating": 5,
+      "label": "Very suspicious, known dangerous",
+      "signals": {
+        "httpsMissing": true,
+        "blocklist": false,
+        "lookalike": false,
+        "randomOrHyphenated": false,
+        "countdown": false,
+        "fakeRedirect": false,
+        "obstructiveScript": false,
+        "pressure": true,
+        "missingPolicies": true,
+        "largeDiscount": true,
+        "youngDomain": false,
+        "reviewWarning": false
+      },
+      "reasons": [
+        "The site is not using a secure HTTPS connection.",
+        "The page uses urgent, high-pressure language.",
+        "The page has no privacy policy, terms, or contact information.",
+        "The page advertises a very large discount."
+      ],
+      "productPage": false,
+      "trust": "Unknown",
+      "review": null
+    }
+  ]
+}

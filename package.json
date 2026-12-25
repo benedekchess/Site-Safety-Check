@@ -1,0 +1,22 @@
+{
+  "name": "scamshield",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Site Safety Check — a cross-browser Manifest V3 extension that warns about suspicious websites.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "build:chromium": "node build.mjs chromium",
+    "build:firefox": "node build.mjs firefox",
+    "package": "node build.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/benedekchess/ScamShield.git"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

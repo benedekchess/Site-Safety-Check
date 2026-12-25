@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Site Safety Check",
+  "description": "Warns you about suspicious websites using AI-powered safety scanning. Enter an API key from Groq or Google to enable scanning.",
+  "version": "0.3.7",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Site Safety Check"
+  },
+  "background": {
+    "scripts": ["vendor/browser-polyfill.min.js", "background/service-worker.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "site-safety-check@scamshield.local",
+      "strict_min_version": "109"
+    }
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "https://api.groq.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ]
+}
