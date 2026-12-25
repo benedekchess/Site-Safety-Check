@@ -6,3 +6,5 @@ dist/
 .env.*
 web-ext-artifacts/
 coverage/
+PROCESS.md
+TESTING.md
