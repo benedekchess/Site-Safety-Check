@@ -4,6 +4,8 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   NS.messages = {
     GET_SITE_STATE: 'GET_SITE_STATE',
     SCAN_PAGE: 'SCAN_PAGE',
+    WAS_SHOWN: 'WAS_SHOWN',
+    MARK_SHOWN: 'MARK_SHOWN',
     SCAN_PAGE_WITH_AI: 'SCAN_PAGE_WITH_AI',
     GET_LAST_RESULT: 'GET_LAST_RESULT',
     SET_DOMAIN_AGE_ENABLED: 'SET_DOMAIN_AGE_ENABLED',

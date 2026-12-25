@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.7 — One scan per site
+
+- A site is scanned once per browser session; moving between its pages shows no new scan or popup.
+- Fixed: a background that had just woken up could answer "AI scanning not configured".
+
 ## 0.4.6 — Message as the popup heading
 
 - The rating message is now the bold heading of the popups and warning page, with "Rating n/5" below.

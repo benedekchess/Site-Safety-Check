@@ -175,6 +175,8 @@
             }
             return;
           }
+          browser.runtime.sendMessage({ type: M.WAS_SHOWN, url: location.href }).then(function (shown) {
+          if (shown === true) return;
           fetchCss().then(function (css) {
             showShield(css);
             whenLoaded().then(function () {
@@ -184,10 +186,12 @@
               var position = 'top-center';
               if (result && result.rating >= 2) showModal(result, position);
               else if (result && result.rating === 1) showSafeModal(result);
+              if (modalHost) browser.runtime.sendMessage({ type: M.MARK_SHOWN, url: location.href });
             }).catch(function (e) {
               removeShield();
             });
             });
+          });
           });
         });
       });

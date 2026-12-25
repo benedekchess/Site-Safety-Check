@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-test('the same page is scanned once and keeps its verdict', async () => {
+test('a site is scanned once and its popup is shown once', async () => {
   let calls = 0;
   const data = { apiKey: 'k', apiProvider: 'groq', aiScanEnabled: true };
   const area = (store) => ({ get: async (k) => ({ [k]: store[k] }), set: async (o) => { Object.assign(store, o); } });
@@ -32,7 +32,13 @@ test('the same page is scanned once and keeps its verdict', async () => {
   assert.equal((await scan('https://example.com/a')).rating, 1);
   assert.equal((await scan('https://example.com/a#section')).rating, 1);
   assert.equal(calls, 1);
-  assert.equal((await scan('https://example.com/b')).rating, 5);
+  assert.equal((await scan('https://example.com/b?x=1')).rating, 1);
+  assert.equal(calls, 1);
+  assert.equal(await onMessage({ type: 'WAS_SHOWN', url: 'https://example.com/c' }), false);
+  await onMessage({ type: 'MARK_SHOWN', url: 'https://example.com/a' });
+  assert.equal(await onMessage({ type: 'WAS_SHOWN', url: 'https://example.com/c' }), true);
+  assert.equal(await onMessage({ type: 'WAS_SHOWN', url: 'https://other.example.com/' }), false);
+  assert.equal((await scan('https://other.example.com/')).rating, 5);
   await onMessage({ type: 'RESET_VISITS' });
   assert.equal((await scan('https://example.com/a')).rating, 5);
 });

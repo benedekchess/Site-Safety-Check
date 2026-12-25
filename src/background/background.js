@@ -54,10 +54,9 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     return Object.assign({}, result, { rating, label });
   }
 
-  // The same page gets the same verdict for an hour. Kept in session storage, so the list of
-  // visited pages is never written to disk.
-  const CACHE_MS = 60 * 60 * 1000;
-  const CACHE_SIZE = 100;
+  // A site (scheme + host) is scanned once per browser session. Kept in session storage, so the
+  // list of visited sites is never written to disk.
+  const CACHE_SIZE = 500;
   const memoryCache = {};
 
   function sessionStore() {
@@ -74,10 +73,14 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     try { await store.set({ scanCache: cache }); } catch { /* fail open */ }
   }
 
+  function siteKey(url) {
+    try { return new URL(url).origin; } catch { return String(url); }
+  }
+
   async function scanOnce(url, pageData) {
-    const key = [aiSettings.apiProvider, aiSettings.aiModel, url.split('#')[0]].join(' ');
+    const key = siteKey(url);
     const hit = (await readCache())[key];
-    if (hit && Date.now() - hit.at < CACHE_MS) return hit.result;
+    if (hit) return hit.result;
     const result = await scanPageWithAi(url, pageData);
     if (result.verdict !== 'unknown') {
       const cache = await readCache();
@@ -86,6 +89,26 @@ globalThis.ScamShield = globalThis.ScamShield || {};
       await writeCache(cache);
     }
     return result;
+  }
+
+  // True once the popup for this site has been on screen. Also points the toolbar popup at this site.
+  async function wasShown(url) {
+    const entry = (await readCache())[siteKey(url)];
+    if (!entry || !entry.shown) return false;
+    const r = entry.result;
+    await St.setLastResult({
+      domain: NS.domain.getRegistrableDomain(url) || '', url, rating: r.rating, label: r.label,
+      reasons: r.reasons || [], trust: 'Unknown', reviewSummary: null, scannedAt: new Date(entry.at).toISOString(),
+    });
+    return true;
+  }
+
+  async function markShown(url) {
+    const cache = await readCache();
+    const entry = cache[siteKey(url)];
+    if (!entry) return;
+    entry.shown = true;
+    await writeCache(cache);
   }
 
   async function buildScanResult(url, pageFacts) {
@@ -121,9 +144,12 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     return s.slice(0, n) + '...';
   }
 
+  let ready = null;
+
   async function onMessage(msg) {
     const type = msg && msg.type;
     try {
+      await ready;
       switch (type) {
         case M.GET_SITE_STATE: {
           const url = msg && msg.url;
@@ -138,21 +164,26 @@ globalThis.ScamShield = globalThis.ScamShield || {};
         }
         case M.SCAN_PAGE: return await buildScanResult(msg.url, msg.pageFacts || {});
         case M.SCAN_PAGE_WITH_AI: return await buildScanResult(msg.url, msg.pageFacts || {});
+        case M.WAS_SHOWN: return await wasShown(msg.url);
+        case M.MARK_SHOWN: await markShown(msg.url); return { ok: true };
         case M.GET_LAST_RESULT: return await St.getLastResult();
         case M.GET_AI_SETTINGS: return aiSettings;
         case M.OPEN_SETUP: openSetupPage(); return { ok: true };
         case M.SET_API_KEY: {
           await St.setApiKey(msg && msg.key);
+          await writeCache({});
           await refreshSnapshot();
           return { ok: true };
         }
         case M.SET_API_PROVIDER: {
           await St.setApiProvider(msg && msg.provider);
+          await writeCache({});
           await refreshSnapshot();
           return { ok: true };
         }
         case M.SET_AI_MODEL: {
           await St.setAiModel(msg && msg.model);
+          await writeCache({});
           await refreshSnapshot();
           return { ok: true };
         }
@@ -223,7 +254,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   }
 
   function init() {
-    refreshSnapshot();
+    ready = refreshSnapshot();
     browser.storage.onChanged.addListener(refreshSnapshot);
     browser.runtime.onMessage.addListener(onMessage);
     browser.webNavigation.onCompleted.addListener(onNavigationCompleted);
