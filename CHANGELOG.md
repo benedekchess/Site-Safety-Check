@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.9 — Popup and warning redesign
+
+- Redesigned the safe-site popup (centered card, shield icon, "Got it!" button).
+- Toolbar popup and warning page use a red background for ratings 3+ and green below.
+
 ## 0.3.6 — Colored popups + position setting
 
 - Popups are now color-coded: green for safe sites (rating 1), orange for suspicious, red for dangerous (rating 4+).

@@ -108,7 +108,7 @@
     host.addEventListener('keydown', function (e) { if (e.key === 'Escape') { btnContinue && btnContinue.click(); } });
   }
 
-  function showSafeModal(result, position) {
+  function showSafeModal(result) {
     if (modalHost) return;
     var host = document.createElement('div');
     host.id = 'scamshield-modal';
@@ -117,7 +117,7 @@
     var rating = result.rating || 1;
     var summary = result.summary || '';
     var buttons = '<button id="ss-ok">' + NS.i18n.safeButton + '</button>';
-    shadow.innerHTML = '<style>.ss-card{max-width:420px;padding:20px;border:1px solid #2e7d32;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;position:fixed;top:20px;z-index:2147483648;' + positionStyle(position) + '}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-rating{font-size:15px;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="Safe"><div class="ss-card"><h2>' + NS.i18n.safeTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — Safe</div>' + (summary ? '<p style="color:#1a1a1a;margin:4px 0">' + escapeText(summary) + '</p>' : '') + '<p style="color:#1a1a1a;margin:4px 0">' + NS.i18n.safeBody + '</p><div class="ss-buttons">' + buttons + '</div></div></div>';
+    shadow.innerHTML = '<style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");.ss-backdrop{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;animation:ss-fade .25s ease-out;}.ss-card{max-width:400px;width:100%;padding:28px 24px;border-radius:18px;box-shadow:0 12px 40px rgba(31,122,90,.18),0 2px 8px rgba(0,0,0,.06);background:#ffffff;color:#1a2e2a;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;font-family:"Inter",system-ui,-apple-system,sans-serif;animation:ss-pop .3s cubic-bezier(.2,.8,.2,1);}.ss-icon{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#a8e6cf,#56c596);display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 6px 16px rgba(86,197,150,.35);}.ss-card h2{margin:6px 0 0;font-size:20px;font-weight:700;color:#1a2e2a;}.ss-rating{font-size:14px;font-weight:500;color:#4a7c6f;}.ss-card p{margin:4px 0;color:#4a5a56;font-size:14px;line-height:1.5;}.ss-buttons{margin-top:8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;}.ss-buttons button{border:none;border-radius:12px;padding:11px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;}.ss-ok{background:linear-gradient(135deg,#56c596,#3aab7b);color:#fff;box-shadow:0 4px 12px rgba(86,197,150,.35);}.ss-ok:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(86,197,150,.45);}.ss-ok:active{transform:translateY(0);}.ss-modal{background:rgba(20,40,35,.35);backdrop-filter:blur(2px);}@keyframes ss-fade{from{opacity:0;}to{opacity:1;}}@keyframes ss-pop{from{opacity:0;transform:scale(.92) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}@media (max-width:420px){.ss-card{padding:22px 18px;}.ss-card h2{font-size:18px;}}</style><div class="ss-modal ss-backdrop" role="alertdialog" aria-modal="true" aria-label="Safe"><div class="ss-card"><div class="ss-icon">🛡️</div><h2>Site Safety Check</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — Looking good!</div>' + (summary ? '<p>' + escapeText(summary) + '</p>' : '') + '<p>Our AI considers this website safe based on its current assessment.</p><div class="ss-buttons"><button id="ss-ok" class="ss-ok">Got it!</button></div></div></div>';
     (document.documentElement || document).appendChild(host);
     modalHost = host;
     var btnOk = shadow.querySelector('#ss-ok');
@@ -159,7 +159,7 @@
               removeShield();
               var position = 'top-center';
               if (result && result.rating >= 2) showModal(result, position);
-              else if (result && result.rating === 1) showSafeModal(result, position);
+              else if (result && result.rating === 1) showSafeModal(result);
             }).catch(function (e) {
               removeShield();
             });
