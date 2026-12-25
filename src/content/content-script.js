@@ -71,6 +71,17 @@
     };
   }
 
+  // The script starts before the page has any content, so wait for it to load before reading it.
+  // The cap keeps a page that never finishes loading from going unscanned.
+  function whenLoaded() {
+    return new Promise(function (resolve) {
+      if (document.readyState === 'complete') { resolve(); return; }
+      var done = function () { clearTimeout(timer); resolve(); };
+      var timer = setTimeout(done, 8000);
+      window.addEventListener('load', done, { once: true });
+    });
+  }
+
   function escapeText(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -166,6 +177,7 @@
           }
           fetchCss().then(function (css) {
             showShield(css);
+            whenLoaded().then(function () {
             var facts = collectPageData();
             browser.runtime.sendMessage({ type: M.SCAN_PAGE_WITH_AI, url: location.href, pageFacts: { domFacts: { links: facts.links, text: facts.text }, html: facts.html } }).then(function (result) {
               removeShield();
@@ -174,6 +186,7 @@
               else if (result && result.rating === 1) showSafeModal(result);
             }).catch(function (e) {
               removeShield();
+            });
             });
           });
         });

@@ -20,7 +20,7 @@ const DEFAULT_POSITION = 'top-left';
       body: (key, model, messages) => ({
         model: model,
         messages: messages,
-        temperature: 0.2,
+        temperature: 0,
         max_tokens: 1000,
       }),
       extractText: (json) => {
@@ -40,7 +40,7 @@ const DEFAULT_POSITION = 'top-left';
         return {
           systemInstruction: sys ? { parts: [{ text: sys.content }] } : undefined,
           contents: [{ parts: [{ text: userText }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 1000 },
+          generationConfig: { temperature: 0, maxOutputTokens: 1000 },
         };
       },
       extractText: (json) => {

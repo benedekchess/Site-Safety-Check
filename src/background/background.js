@@ -54,6 +54,40 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     return Object.assign({}, result, { rating, label });
   }
 
+  // The same page gets the same verdict for an hour. Kept in session storage, so the list of
+  // visited pages is never written to disk.
+  const CACHE_MS = 60 * 60 * 1000;
+  const CACHE_SIZE = 100;
+  const memoryCache = {};
+
+  function sessionStore() {
+    return (browser.storage && browser.storage.session) || (globalThis.chrome && globalThis.chrome.storage && globalThis.chrome.storage.session) || null;
+  }
+  async function readCache() {
+    const store = sessionStore();
+    if (!store) return memoryCache.scanCache || {};
+    try { return (await store.get('scanCache')).scanCache || {}; } catch { return {}; }
+  }
+  async function writeCache(cache) {
+    const store = sessionStore();
+    if (!store) { memoryCache.scanCache = cache; return; }
+    try { await store.set({ scanCache: cache }); } catch { /* fail open */ }
+  }
+
+  async function scanOnce(url, pageData) {
+    const key = [aiSettings.apiProvider, aiSettings.aiModel, url.split('#')[0]].join(' ');
+    const hit = (await readCache())[key];
+    if (hit && Date.now() - hit.at < CACHE_MS) return hit.result;
+    const result = await scanPageWithAi(url, pageData);
+    if (result.verdict !== 'unknown') {
+      const cache = await readCache();
+      cache[key] = { at: Date.now(), result: Object.assign({}, result, { raw: undefined }) };
+      Object.keys(cache).sort((x, y) => cache[y].at - cache[x].at).slice(CACHE_SIZE).forEach((old) => delete cache[old]);
+      await writeCache(cache);
+    }
+    return result;
+  }
+
   async function buildScanResult(url, pageFacts) {
     const domFacts = pageFacts && pageFacts.domFacts ? pageFacts.domFacts : { links: [], text: '' };
     const html = pageFacts && pageFacts.html ? pageFacts.html : '';
@@ -66,7 +100,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     } catch {}
     const https = /^https:/i.test(url);
     const pageData = { url, domain: NS.domain.getRegistrableDomain(url) || '', https, title, text: truncateText(text, 4000), links: links.slice(0, 50) };
-    const aiResult = await scanPageWithAi(url, pageData);
+    const aiResult = await scanOnce(url, pageData);
     const result = {
       domain: pageData.domain, url, rating: aiResult.rating, label: aiResult.label,
       points: aiResult.rating, reasons: aiResult.reasons || [], trust: 'Unknown',
@@ -142,6 +176,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
         }
         case M.RESET_VISITS:
           await St.resetVisits();
+          await writeCache({});
           await refreshSnapshot();
           return { ok: true };
         case M.SKIP_DOMAIN:

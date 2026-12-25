@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5 — Consistent scan results
+
+- The page is read after it has loaded, not while it is still empty.
+- AI temperature is 0, and the same page keeps its verdict for an hour ("Reset visit counts" clears it).
+
 ## 0.4.4 — Three background colors
 
 - Popup backgrounds: green for 1–2/5, orange for 3/5, red for 4–5/5.
