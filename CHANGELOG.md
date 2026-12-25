@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4 — Three background colors
+
+- Popup backgrounds: green for 1–2/5, orange for 3/5, red for 4–5/5.
+
 ## 0.4.3 — Rating messages and full-color popups
 
 - New messages for all five ratings.

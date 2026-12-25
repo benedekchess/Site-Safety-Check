@@ -11,8 +11,8 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     ['button', 'Button background'], ['buttonText', 'Button text'],
     ['accent', 'Primary button'], ['accentText', 'Primary button text'],
     ['input', 'Input background'], ['inputText', 'Input text'],
-    ['safe', 'Safe (1/5)'], ['caution', 'Rating 2/5'], ['warning', 'Rating 3/5'], ['high', 'Rating 4/5'],
-    ['danger', 'Danger (5/5)'], ['bannerText', 'Text on rating colors'], ['backdrop', 'Page dimming'], ['spinner', 'Loading spinner'],
+    ['safe', 'Safe (1–2/5)'], ['warning', 'Rating 3/5'],
+    ['danger', 'Danger (4–5/5)'], ['bannerText', 'Text on rating colors'], ['backdrop', 'Page dimming'], ['spinner', 'Loading spinner'],
   ];
 
   // Values are in the same order as COLOR_KEYS.
@@ -24,12 +24,12 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   }
 
   const PRESETS = {
-    light: palette('Light', 'ffffff 1a1a1a 555555 dddddd ffffff 1a1a1a 1a73e8 ffffff ffffff 1a1a1a 2e7d32 8fb82e f57c00 d84315 b00020 ffffff 14281f 1a73e8'),
-    dark: palette('Dark', '1e1e1e eeeeee aaaaaa 3a3a3a 2d2d2d eeeeee 4c8df6 0d1117 2a2a2a eeeeee 57b85c a8d65c ff9800 ff6e40 ef5350 111111 000000 4c8df6'),
-    latte: palette('Catppuccin Latte', 'eff1f5 4c4f69 6c6f85 bcc0cc ccd0da 4c4f69 1e66f5 eff1f5 e6e9ef 4c4f69 40a02b df8e1d fe640b e64553 d20f39 ffffff 4c4f69 1e66f5'),
-    frappe: palette('Catppuccin Frappé', '303446 c6d0f5 a5adce 51576d 414559 c6d0f5 8caaee 232634 292c3c c6d0f5 a6d189 e5c890 ef9f76 ea999c e78284 232634 232634 8caaee'),
-    macchiato: palette('Catppuccin Macchiato', '24273a cad3f5 a5adcb 494d64 363a4f cad3f5 8aadf4 181926 1e2030 cad3f5 a6da95 eed49f f5a97f ee99a0 ed8796 181926 181926 8aadf4'),
-    mocha: palette('Catppuccin Mocha', '1e1e2e cdd6f4 a6adc8 45475a 313244 cdd6f4 89b4fa 11111b 181825 cdd6f4 a6e3a1 f9e2af fab387 eba0ac f38ba8 11111b 11111b 89b4fa'),
+    light: palette('Light', 'ffffff 1a1a1a 555555 dddddd ffffff 1a1a1a 1a73e8 ffffff ffffff 1a1a1a 2e7d32 f57c00 b00020 ffffff 14281f 1a73e8'),
+    dark: palette('Dark', '1e1e1e eeeeee aaaaaa 3a3a3a 2d2d2d eeeeee 4c8df6 0d1117 2a2a2a eeeeee 57b85c ff9800 ef5350 111111 000000 4c8df6'),
+    latte: palette('Catppuccin Latte', 'eff1f5 4c4f69 6c6f85 bcc0cc ccd0da 4c4f69 1e66f5 eff1f5 e6e9ef 4c4f69 40a02b fe640b d20f39 ffffff 4c4f69 1e66f5'),
+    frappe: palette('Catppuccin Frappé', '303446 c6d0f5 a5adce 51576d 414559 c6d0f5 8caaee 232634 292c3c c6d0f5 a6d189 ef9f76 e78284 232634 232634 8caaee'),
+    macchiato: palette('Catppuccin Macchiato', '24273a cad3f5 a5adcb 494d64 363a4f cad3f5 8aadf4 181926 1e2030 cad3f5 a6da95 f5a97f ed8796 181926 181926 8aadf4'),
+    mocha: palette('Catppuccin Mocha', '1e1e2e cdd6f4 a6adc8 45475a 313244 cdd6f4 89b4fa 11111b 181825 cdd6f4 a6e3a1 fab387 f38ba8 11111b 11111b 89b4fa'),
   };
 
   function isHex(value) { return /^#[0-9a-f]{6}$/i.test(String(value)); }
@@ -60,7 +60,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     element.style.setProperty('--ss-scale', String(theme.scale));
   }
 
-  const RATING_KEYS = ['safe', 'caution', 'warning', 'high', 'danger'];
+  const RATING_KEYS = ['safe', 'safe', 'warning', 'danger', 'danger']; // ratings 1 to 5
 
   function luminance(hex) {
     const [r, g, b] = [1, 3, 5].map((i) => {
