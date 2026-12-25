@@ -44,11 +44,6 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     safeTitle: 'Site Safety Check',
     safeBody: 'AI considers this site safe.',
     safeButton: 'OK',
-    positionLabel: 'Warning position',
-    positionDesc: 'Where to show the safety popup on pages.',
-    positionTopLeft: 'Top left',
-    positionTopCenter: 'Top center',
-    positionTopRight: 'Top right',
   };
   function format(template, values) {
     return String(template).replace(/\{([^}]+)\}/g, (_, k) => values[k] !== undefined ? String(values[k]) : '{' + k + '}');

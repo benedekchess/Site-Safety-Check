@@ -72,19 +72,6 @@
     return parts.join('');
   }
 
-  function renderPositionSection(position) {
-    var opts = [
-      { value: 'top-left', label: 'Top left' },
-      { value: 'top-center', label: 'Top center' },
-      { value: 'top-right', label: 'Top right' },
-    ];
-    var selected = position || 'top-left';
-    var html = opts.map(function (o) {
-      return '<label style="display:flex;align-items:center;gap:6px;margin:2px 0;"><input type="radio" name="ss-position" value="' + o.value + '" ' + (o.value === selected ? 'checked' : '') + ' style="margin:0">' + escapeText(o.label) + '</label>';
-    }).join('');
-    return '<div class="section"><div style="font-size:12px;margin-bottom:4px">Warning position</div><div style="font-size:11px;color:#666;margin-bottom:6px">Where to show the safety popup on pages.</div>' + html + '</div>';
-  }
-
   function renderDomainAge(settings) {
     var checked = Boolean(settings.domainAgeEnabled);
     return '<div class="section"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="ss-domain-age" ' + (checked ? 'checked' : '') + '> Check domain age</label><div class="desc">Sends the domain name to the registry RDAP server to check its age.</div></div>';
@@ -109,7 +96,6 @@
       parts.push('<div class="section"><span class="empty">No scan result for this site yet.</span></div>');
     }
     parts.push(renderDomainAge(settings));
-    parts.push(renderPositionSection(ai.position));
     parts.push('<div class="section"><button id="ss-reset" class="primary">Reset visit counts</button></div>');
     var domains = Object.keys(skips || {});
     if (domains.length) {
@@ -208,11 +194,6 @@
       btn.addEventListener('click', function () {
         var d = btn.getAttribute('data-d');
         send('UNSKIP_DOMAIN', { domain: d }).then(function () { render(); });
-      });
-    });
-    document.querySelectorAll('input[name="ss-position"]').forEach(function (radio) {
-      radio.addEventListener('change', function () {
-        send('SET_POSITION', { position: radio.value });
       });
     });
   }

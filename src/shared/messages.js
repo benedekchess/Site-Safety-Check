@@ -19,7 +19,5 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     GET_AI_SETTINGS: 'GET_AI_SETTINGS',
     OPEN_SETUP: 'OPEN_SETUP',
     TEST_API_KEY: 'TEST_API_KEY',
-    GET_POSITION: 'GET_POSITION',
-    SET_POSITION: 'SET_POSITION',
   };
 })(globalThis.ScamShield = globalThis.ScamShield || {});

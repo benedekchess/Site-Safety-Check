@@ -157,7 +157,7 @@
             var facts = collectPageData();
             browser.runtime.sendMessage({ type: M.SCAN_PAGE_WITH_AI, url: location.href, pageFacts: { domFacts: { links: facts.links, text: facts.text }, html: facts.html } }).then(function (result) {
               removeShield();
-              var position = aiSettings.position || 'top-left';
+              var position = 'top-center';
               if (result && result.rating >= 2) showModal(result, position);
               else if (result && result.rating === 1) showSafeModal(result, position);
             }).catch(function (e) {

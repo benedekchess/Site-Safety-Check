@@ -49,6 +49,8 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | Safe-site confirmation popup (0.3.5) | DONE | this commit | Content script now shows a confirmation modal on safe results (rating 1) so users know the site was tested; rating + Safe + summary + OK button/dismiss on Escape; warning modal unchanged for rating 2+; i18n safeTitle/safeBody/safeButton added; build verified, 24 tests pass | 2026-12-25 |
 | Colored popups + position setting (0.3.6) | DONE | this commit | Modals color-coded green/orange/red by rating; position setting (top-left/top-center/top-right) stored via GET_POSITION/SET_POSITION and applied to all in-page modals; i18n position strings; build verified, 24 tests pass | 2026-12-25 |
 
+| Remove position setting (0.3.7) | DONE | this commit | Popup position now always top-center; removed POSITION_STORAGE_KEY/DEFAULT_POSITION, getPosition/setPosition, GET_POSITION/SET_POSITION, position UI/handlers/i18n strings; content script hardcodes top-center; manifests v0.3.7; 24 tests pass, build verified | 2026-12-25 |
+
 ## Open issues
 - AI scanning accuracy depends on the provider and model; false positives/negatives possible.
 - API key is stored in `storage.local` (not encrypted); provider's privacy policy applies to page content sent for analysis.
