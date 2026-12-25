@@ -1,6 +1,6 @@
 # ScamShield — Site Safety Check
 
-A cross-browser Manifest V3 extension that scans websites for safety using an AI provider (Groq or Google Gemini). Enter an API key to enable scanning. Version 0.4.2.
+A cross-browser Manifest V3 extension that scans websites for safety using an AI provider (Groq or Google Gemini). Enter an API key to enable scanning. Version 0.4.3.
 
 Repo: https://github.com/benedekchess/Site-Safety-Check.git
 

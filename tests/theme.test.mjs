@@ -22,3 +22,13 @@ test('normalize falls back to light, clamps size and drops non-hex colors', () =
   assert.equal(t.custom.bg, T.PRESETS.light.colors.bg);
   assert.equal(t.custom.text, '#000000');
 });
+
+test('each rating paints the popup its own color with readable text', () => {
+  for (const id of Object.keys(T.PRESETS)) {
+    const theme = T.normalize({ preset: id });
+    const painted = [1, 2, 3, 4, 5].map((r) => T.ratingColors(theme, r));
+    assert.equal(new Set(painted.map((c) => c.bg)).size, 5, id);
+    for (const c of painted) assert.ok(T.contrast(c.bg, c.text) >= 3, id + ' ' + c.bg);
+  }
+  assert.equal(T.ratingColors(T.normalize(null), 3).bg, '#f57c00');
+});

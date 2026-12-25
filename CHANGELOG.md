@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 — Rating messages and full-color popups
+
+- New messages for all five ratings.
+- The whole popup takes its rating color; 3/5 is orange.
+
 ## 0.4.2 — Firefox scanning fix
 
 - The Firefox manifest was missing the content script, so pages were never scanned and no popups appeared.

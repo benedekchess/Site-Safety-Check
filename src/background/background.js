@@ -44,7 +44,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
 
   async function scanPageWithAi(url, pageData) {
     if (!aiSettings.aiScanEnabled || !aiSettings.apiKey || !aiSettings.apiProvider) {
-      return { verdict: 'unknown', confidence: 0, reasons: ['AI scanning not configured'], summary: 'No API key set.', rating: 2, label: 'Suspicious' };
+      return { verdict: 'unknown', confidence: 0, reasons: ['AI scanning not configured'], summary: 'No API key set.', rating: 2, label: C.RATING_LABELS[2] };
     }
     const model = aiSettings.aiModel || (C.PROVIDERS[aiSettings.apiProvider] && C.PROVIDERS[aiSettings.apiProvider].defaultModel);
     const prompt = Ai.buildScanPrompt(pageData);

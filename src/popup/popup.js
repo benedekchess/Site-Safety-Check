@@ -84,16 +84,14 @@
     var skips = await loadSkipDomains();
     var result = await loadLastResult();
     var parts = [];
-    NS.theme.apply(document.documentElement, await NS.theme.load());
-    document.body.style.background = '';
+    var theme = await NS.theme.load();
+    NS.theme.apply(document.documentElement, theme);
     parts.push('<h2>Site Safety Check</h2>');
     parts.push(renderApiKeySection(ai));
     if (result) {
       var rating = result.rating || 1;
-      var unsafe = rating >= 3;
-      document.body.style.background = unsafe ? 'var(--ss-danger)' : 'var(--ss-safe)';
-      parts.push('<div class="section"><div style="font-size:13px">Latest scan for <strong>' + escapeText(result.domain) + '</strong></div><span class="badge ' + badgeClass(rating) + '">' + escapeText(result.label) + ' (' + rating + '/5)</span>');
-      if (unsafe) parts.push('<div style="margin-top:6px;font-size:13px;font-weight:600;color:var(--ss-danger)">' + escapeText('This site is not safe. Proceed with caution!') + '</div>');
+      NS.theme.applyRating(document.documentElement, theme, rating);
+      parts.push('<div class="section"><div style="font-size:13px">Latest scan for <strong>' + escapeText(result.domain) + '</strong></div><span class="badge ' + badgeClass(rating) + '">' + escapeText(NS.constants.RATING_LABELS[rating] || result.label) + ' (' + rating + '/5)</span>');
       if (result.aiResult && result.aiResult.summary) parts.push('<div style="margin-top:4px;font-size:12px">' + escapeText(result.aiResult.summary) + '</div>');
       if (result.reasons && result.reasons.length) parts.push('<ul style="margin:6px 0 0;padding-left:16px;font-size:12px;text-align:left">' + result.reasons.map(function (r) { return '<li>' + escapeText(r) + '</li>'; }).join('') + '</ul>');
       parts.push('<div style="font-size:11px;color:var(--ss-muted);margin-top:6px">Scanned ' + escapeText(result.scannedAt || '') + '</div>');
@@ -131,7 +129,7 @@
     }
     function setKeyStatus(msg, ok) {
       keyStatus.textContent = msg;
-      keyStatus.style.color = ok ? 'var(--ss-safe)' : 'var(--ss-danger)';
+      keyStatus.style.color = 'var(--ss-text)';
     }
 
     if (keyInput) keyInput.addEventListener('focus', function () {
