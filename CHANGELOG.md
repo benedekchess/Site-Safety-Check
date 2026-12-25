@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.8 — One popup design
+
+- Every popup is a centered, rounded card with an icon for the safety level.
+- Popups no longer load Google Fonts, so no request goes to Google.
+
 ## 0.4.7 — One scan per site
 
 - A site is scanned once per browser session; moving between its pages shows no new scan or popup.
