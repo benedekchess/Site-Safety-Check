@@ -130,8 +130,8 @@
     var body = '<div class="ss-rating">Rating <strong>' + rating + '/5</strong></div>' +
       (result.summary ? '<p>' + escapeText(result.summary) + '</p>' : '') +
       (reasons ? '<ul>' + reasons + '</ul>' : '');
-    var buttons = safe ? '<button id="ss-continue" class="ss-primary">Got it!</button>'
-      : '<button id="ss-continue">' + NS.i18n.continueButton + '</button><button id="ss-skip">' + NS.i18n.skipButton + '</button>';
+    var buttons = (safe ? '<button id="ss-continue" class="ss-primary">Got it!</button>'
+      : '<button id="ss-continue">' + NS.i18n.continueButton + '</button>') + '<button id="ss-skip">' + NS.i18n.skipButton + '</button>';
     var shadow = openCard(rating, RATING_ICONS[rating - 1], C.RATING_LABELS[rating], body, buttons);
     shadow.querySelector('#ss-continue').addEventListener('click', closeModal);
     var skip = shadow.querySelector('#ss-skip');

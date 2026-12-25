@@ -59,7 +59,7 @@ test('ai.verdictToRating maps verdicts', (t) => {
 });
 
 test('ai.verdictToLabel returns label', (t) => {
-  assert.strictEqual(ai.verdictToLabel(5), 'This site is very likely to cause harm, I advise you to not proceed');
+  assert.strictEqual(ai.verdictToLabel(5), 'This site is likely to cause harm, do not proceed');
   assert.strictEqual(ai.verdictToLabel(1), 'This site seems safe');
 });
 

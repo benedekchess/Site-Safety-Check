@@ -70,8 +70,8 @@ Give at most 3 reasons. Be concise. Do not explain outside the JSON.`;
     1: 'This site seems safe',
     2: 'This site seems a little suspicious',
     3: 'This site seems suspicious, proceed with caution',
-    4: 'This site seems very suspicious, proceed with caution',
-    5: 'This site is very likely to cause harm, I advise you to not proceed',
+    4: 'This site seems suspicious, proceed with caution',
+    5: 'This site is likely to cause harm, do not proceed',
   };
 
   NS.constants = {

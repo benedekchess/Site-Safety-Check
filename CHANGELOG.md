@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.10 — Messages and safe-popup skip
+
+- Shorter 4/5 and 5/5 messages.
+- The 1/5 popup also has "Don't show again for this site".
+
 ## 0.4.9 — Faster scans
 
 - Slow images and ads no longer hold up the scan.
