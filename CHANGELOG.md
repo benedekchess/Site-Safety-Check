@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.8 — New rating messages
+
+- Reworded the messages for all five ratings.
+- Rating 3/5 is now orange in the popup badge and in the in-page warning text.
+
 ## 0.3.6 — Colored popups + position setting
 
 - Popups are now color-coded: green for safe sites (rating 1), orange for suspicious, red for dangerous (rating 4+).

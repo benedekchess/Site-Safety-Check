@@ -4,7 +4,7 @@
 #ss-root .section { margin-bottom: 12px; border-bottom: 1px solid #e0e0e0; padding-bottom: 8px; }
 #ss-root .section:last-child { border-bottom: none; }
 #ss-root .badge { display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;}
-#ss-root .badge.r1{background:#2e7d32;}#ss-root .badge.r2{background:#8fb82e;}#ss-root .badge.r3{background:#f9a825;}#ss-root .badge.r4{background:#ef6c00;}#ss-root .badge.r5{background:#b00020;}
+#ss-root .badge.r1{background:#2e7d32;}#ss-root .badge.r2{background:#8fb82e;}#ss-root .badge.r3{background:#f57c00;}#ss-root .badge.r4{background:#ef6c00;}#ss-root .badge.r5{background:#b00020;}
 #ss-root label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;}
 #ss-root .desc{font-size:11px;color:#555;margin-top:2px;}
 #ss-root button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:6px 10px;border-radius:4px;cursor:pointer;font-size:12px;margin-right:6px;}

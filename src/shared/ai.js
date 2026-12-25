@@ -117,7 +117,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
 
   function verdictToLabel(rating) {
     const L = (C.RATING_LABELS || {});
-    return L[rating] || L[2] || 'Suspicious';
+    return L[rating] || L[2] || 'This site seems a little suspicious';
   }
 
   NS.ai = {
