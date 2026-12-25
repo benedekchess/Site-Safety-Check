@@ -4,7 +4,6 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   NS.i18n = {
     shieldChecking: 'Checking site safety\u2026',
     scanningAi: 'Scanning with AI\u2026',
-    modalTitle: 'Suspicious website',
     continueButton: 'Continue to site',
     skipButton: "Don't show again for this site",
     searchReviewsButton: 'Search Google reviews',

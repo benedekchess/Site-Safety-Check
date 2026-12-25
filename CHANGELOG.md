@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.6 — Message as the popup heading
+
+- The rating message is now the bold heading of the popups and warning page, with "Rating n/5" below.
+
 ## 0.4.5 — Consistent scan results
 
 - The page is read after it has loaded, not while it is still empty.
