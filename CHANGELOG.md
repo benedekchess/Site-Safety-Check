@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 — Firefox scanning fix
+
+- The Firefox manifest was missing the content script, so pages were never scanned and no popups appeared.
+
 ## 0.4.1 — No scans on searches
 
 - Search engine home and results pages are no longer scanned; sites opened from them still are.

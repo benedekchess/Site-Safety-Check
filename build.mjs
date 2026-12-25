@@ -71,6 +71,7 @@ function verifyPackage(target, distRoot, zipPath) {
     if (!fs.existsSync(path.join(distRoot, rel))) throw new Error(`${target} build is missing ${rel}`);
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(distRoot, 'manifest.json'), 'utf8'));
+  if (!manifest.content_scripts?.length) throw new Error(`${target} manifest is missing content_scripts`);
   if (target === 'chromium') {
     if (!manifest.background?.service_worker) throw new Error('Chromium manifest is missing background.service_worker');
   } else if (target === 'firefox') {
