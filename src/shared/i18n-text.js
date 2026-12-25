@@ -42,6 +42,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     aiResultUnsafe: 'AI flagged this site as suspicious.',
     aiError: 'AI scan failed.',
     safeTitle: 'Site Safety Check',
+    safeBody: 'AI considers this site safe.',
     safeButton: 'OK',
   };
   function format(template, values) {

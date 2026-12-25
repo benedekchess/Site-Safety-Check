@@ -65,11 +65,11 @@ Be concise. Do not explain outside the JSON.`;
 
 
   const RATING_LABELS = {
-    1: 'This site seems safe',
-    2: 'This site seems a little suspicious',
-    3: 'This site seems suspicious, proceed with caution',
-    4: 'This site seems very suspicious, proceed with caution',
-    5: 'This site is very likely to cause harm, I advise you to not proceed',
+    1: 'Safe',
+    2: 'Slightly suspicious',
+    3: 'Suspicious',
+    4: 'Very suspicious',
+    5: 'Very suspicious, known dangerous',
   };
 
   NS.constants = {
