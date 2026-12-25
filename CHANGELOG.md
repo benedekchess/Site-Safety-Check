@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 — Confirmation popup on safe sites too
+
+- Added `showSafeModal`: the extension now shows a confirmation popup even when a scanned site is safe (rating 1), so users know the extension tested the page (rating + "Safe" + AI summary).
+- Safe modal has an OK button and dismisses on click or Escape.
+- Suspicious/dangerous (rating 2+) still shows the existing warning modal with skip option.
+
 ## 0.3.4 — Remove OpenAI provider (no free tier)
 
 - Removed the OpenAI provider from the config, popup, and setup window (OpenAI no longer has a free tier). Groq and Google remain.

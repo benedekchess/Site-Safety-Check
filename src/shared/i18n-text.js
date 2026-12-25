@@ -41,6 +41,9 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     aiResultSafe: 'AI considers this site safe.',
     aiResultUnsafe: 'AI flagged this site as suspicious.',
     aiError: 'AI scan failed.',
+    safeTitle: 'Site Safety Check',
+    safeBody: 'AI considers this site safe.',
+    safeButton: 'OK',
   };
   function format(template, values) {
     return String(template).replace(/\{([^}]+)\}/g, (_, k) => values[k] !== undefined ? String(values[k]) : '{' + k + '}');
