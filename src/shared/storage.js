@@ -11,6 +11,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     apiProvider: 'apiProvider',
     aiModel: 'aiModel',
     aiScanEnabled: 'aiScanEnabled',
+    position: 'position',
   };
   function browserStorage() {
     return (globalThis.browser && globalThis.browser.storage && globalThis.browser.storage.local) || null;
@@ -132,17 +133,26 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     await localSet(KEYS.aiScanEnabled, Boolean(enabled));
     return { ok: true };
   }
+  async function getPosition() {
+    const data = await localGet(KEYS.position);
+    const v = data[KEYS.position];
+    return v || 'top-left';
+  }
+  async function setPosition(position) {
+    await localSet(KEYS.position, position || 'top-left');
+    return { ok: true };
+  }
   async function getAiSettings() {
-    const [key, provider, model, enabled] = await Promise.all([
-      getApiKey(), getApiProvider(), getAiModel(), getAiScanEnabled(),
+    const [key, provider, model, enabled, position] = await Promise.all([
+      getApiKey(), getApiProvider(), getAiModel(), getAiScanEnabled(), getPosition(),
     ]);
-    return { apiKey: key, apiProvider: provider, aiModel: model, aiScanEnabled: enabled };
+    return { apiKey: key, apiProvider: provider, aiModel: model, aiScanEnabled: enabled, position: position };
   }
   NS.storage = {
     KEYS, localGet, localSet, getSettings, setSettings, getVisitCounts, incrementVisit,
     getVisitCount, getSkipDomains, isSkipped, addSkip, removeSkip, listSkipDomains,
     resetVisits, getLastResult, setLastResult, getRdapCache, setRdapCacheEntry,
     getApiKey, setApiKey, getApiProvider, setApiProvider, getAiModel, setAiModel,
-    getAiScanEnabled, setAiScanEnabled, getAiSettings,
-  };
+    getAiScanEnabled, setAiScanEnabled, getPosition, setPosition, getAiSettings,
+};
 })(globalThis.ScamShield = globalThis.ScamShield || {});

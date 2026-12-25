@@ -72,7 +72,16 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function showModal(result) {
+  function positionStyle(position) {
+    switch (position) {
+      case 'top-center': return 'left:50%;transform:translateX(-50%);';
+      case 'top-right': return 'right:20px;';
+      case 'top-left':
+      default: return 'left:20px;';
+    }
+  }
+
+  function showModal(result, position) {
     if (modalHost) return;
     var host = document.createElement('div');
     host.id = 'scamshield-modal';
@@ -83,7 +92,11 @@
     var reasonsHtml = (result.reasons || []).map(function (r) { return '<li>' + escapeText(r) + '</li>'; }).join('');
     var summary = result.summary || '';
     var buttons = '<button id="ss-continue">' + NS.i18n.continueButton + '</button><button id="ss-skip">' + NS.i18n.skipButton + '</button>';
-    shadow.innerHTML = '<style>.ss-card{max-width:420px;margin:auto;padding:20px;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-rating{font-size:15px;color:#1a1a1a;}.ss-card ul{margin:4px 0;padding-left:18px;text-align:left;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-card li{color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}.ss-buttons button#ss-skip{background:#f5f5f5;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="' + escapeText(label) + '"><div class="ss-card"><h2>' + NS.i18n.modalTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — ' + escapeText(label) + '</div>' + (summary ? '<p style="color:#1a1a1a;margin:4px 0">' + escapeText(summary) + '</p>' : '') + (reasonsHtml ? '<ul>' + reasonsHtml + '</ul>' : '') + '<div class="ss-buttons">' + buttons + '</div></div></div>';
+    var isDangerous = rating >= 4;
+    var isSuspicious = rating >= 2;
+    var borderColor = isDangerous ? '#c62828' : (isSuspicious ? '#f57c00' : '#2e7d32');
+    var posStyle = positionStyle(position);
+    shadow.innerHTML = '<style>.ss-card{max-width:420px;padding:20px;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;position:fixed;top:20px;z-index:2147483648;' + posStyle + 'border-color:' + borderColor + ';}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-rating{font-size:15px;color:#1a1a1a;}.ss-card ul{margin:4px 0;padding-left:18px;text-align:left;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-card li{color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}.ss-buttons button#ss-skip{background:#f5f5f5;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="' + escapeText(label) + '"><div class="ss-card"><h2>' + NS.i18n.modalTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — ' + escapeText(label) + '</div>' + (summary ? '<p style="color:#1a1a1a;margin:4px 0">' + escapeText(summary) + '</p>' : '') + (reasonsHtml ? '<ul>' + reasonsHtml + '</ul>' : '') + '<div class="ss-buttons">' + buttons + '</div></div></div>';
     (document.documentElement || document).appendChild(host);
     modalHost = host;
     var btnContinue = shadow.querySelector('#ss-continue');
@@ -95,7 +108,7 @@
     host.addEventListener('keydown', function (e) { if (e.key === 'Escape') { btnContinue && btnContinue.click(); } });
   }
 
-  function showSafeModal(result) {
+  function showSafeModal(result, position) {
     if (modalHost) return;
     var host = document.createElement('div');
     host.id = 'scamshield-modal';
@@ -104,7 +117,7 @@
     var rating = result.rating || 1;
     var summary = result.summary || '';
     var buttons = '<button id="ss-ok">' + NS.i18n.safeButton + '</button>';
-    shadow.innerHTML = '<style>.ss-card{max-width:420px;margin:auto;padding:20px;border:1px solid #ddd;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-rating{font-size:15px;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="Safe"><div class="ss-card"><h2>' + NS.i18n.safeTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — Safe</div>' + (summary ? '<p style="color:#1a1a1a;margin:4px 0">' + escapeText(summary) + '</p>' : '') + '<p style="color:#1a1a1a;margin:4px 0">' + NS.i18n.safeBody + '</p><div class="ss-buttons">' + buttons + '</div></div></div>';
+    shadow.innerHTML = '<style>.ss-card{max-width:420px;padding:20px;border:1px solid #2e7d32;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,0.15);background:#fff;color:#1a1a1a;display:flex;flex-direction:column;gap:10px;position:fixed;top:20px;z-index:2147483648;' + positionStyle(position) + '}.ss-card h2{margin:0 0 8px;font-size:18px;color:#1a1a1a;}.ss-rating{font-size:15px;color:#1a1a1a;}.ss-card p{margin:4px 0;color:#1a1a1a;}.ss-buttons{margin-top:8px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}.ss-buttons button{border:1px solid #ccc;background:#fff;color:#1a1a1a;padding:8px 14px;border-radius:4px;cursor:pointer;font-size:13px;}</style><div class="ss-modal" role="alertdialog" aria-modal="true" aria-label="Safe"><div class="ss-card"><h2>' + NS.i18n.safeTitle + '</h2><div class="ss-rating">Rating <strong>' + rating + '/5</strong> — Safe</div>' + (summary ? '<p style="color:#1a1a1a;margin:4px 0">' + escapeText(summary) + '</p>' : '') + '<p style="color:#1a1a1a;margin:4px 0">' + NS.i18n.safeBody + '</p><div class="ss-buttons">' + buttons + '</div></div></div>';
     (document.documentElement || document).appendChild(host);
     modalHost = host;
     var btnOk = shadow.querySelector('#ss-ok');
@@ -144,8 +157,9 @@
             var facts = collectPageData();
             browser.runtime.sendMessage({ type: M.SCAN_PAGE_WITH_AI, url: location.href, pageFacts: { domFacts: { links: facts.links, text: facts.text }, html: facts.html } }).then(function (result) {
               removeShield();
-              if (result && result.rating >= 2) showModal(result);
-              else if (result && result.rating === 1) showSafeModal(result);
+              var position = aiSettings.position || 'top-left';
+              if (result && result.rating >= 2) showModal(result, position);
+              else if (result && result.rating === 1) showSafeModal(result, position);
             }).catch(function (e) {
               removeShield();
             });

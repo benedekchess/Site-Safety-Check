@@ -10,7 +10,7 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   const MAX_VISITS = C.MAX_VISITS_BEFORE_TRUST;
 
   const snapshot = new Map();
-  let aiSettings = { apiKey: null, apiProvider: null, aiModel: null, aiScanEnabled: false };
+  let aiSettings = { apiKey: null, apiProvider: null, aiModel: null, aiScanEnabled: false, position: 'top-left' };
 
   async function refreshSnapshot() {
     try {
@@ -124,6 +124,12 @@ globalThis.ScamShield = globalThis.ScamShield || {};
         }
         case M.SET_AI_SCAN_ENABLED: {
           await St.setAiScanEnabled(!!(msg && msg.enabled));
+          await refreshSnapshot();
+          return { ok: true };
+        }
+        case M.GET_POSITION: return { position: aiSettings.position };
+        case M.SET_POSITION: {
+          await St.setPosition(msg && msg.position);
           await refreshSnapshot();
           return { ok: true };
         }

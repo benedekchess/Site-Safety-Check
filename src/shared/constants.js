@@ -5,9 +5,11 @@ globalThis.ScamShield = globalThis.ScamShield || {};
   const API_PROVIDER_STORAGE_KEY = 'apiProvider';
   const AI_MODEL_STORAGE_KEY = 'aiModel';
   const AI_SCAN_ENABLED_STORAGE_KEY = 'aiScanEnabled';
+const POSITION_STORAGE_KEY = 'position';
   const REQUEST_TIMEOUT_MS = 30000;
   const MAX_PROMPT_LENGTH = 8000;
   const MAX_VISITS_BEFORE_TRUST = 5;
+const DEFAULT_POSITION = 'top-left';
 
   const PROVIDERS = {
     groq: {
@@ -72,7 +74,8 @@ Be concise. Do not explain outside the JSON.`;
 
   NS.constants = {
     API_KEY_STORAGE_KEY, API_PROVIDER_STORAGE_KEY, AI_MODEL_STORAGE_KEY, AI_SCAN_ENABLED_STORAGE_KEY,
-    REQUEST_TIMEOUT_MS, MAX_PROMPT_LENGTH, MAX_VISITS_BEFORE_TRUST,
+    POSITION_STORAGE_KEY,
+    REQUEST_TIMEOUT_MS, MAX_PROMPT_LENGTH, MAX_VISITS_BEFORE_TRUST, DEFAULT_POSITION,
     PROVIDERS, AI_SYSTEM_PROMPT, RATING_LABELS,
   };
 })(globalThis.ScamShield = globalThis.ScamShield || {});

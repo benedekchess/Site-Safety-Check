@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6 — Colored popups + position setting
+
+- Popups are now color-coded: green for safe sites (rating 1), orange for suspicious, red for dangerous (rating 4+).
+- Added **Warning position** setting in the popup: Top left / Top center / Top right, persisted to storage and applied to every in-page modal.
+- Added i18n strings for position labels.
+
 ## 0.3.5 — Confirmation popup on safe sites too
 
 - Added `showSafeModal`: the extension now shows a confirmation popup even when a scanned site is safe (rating 1), so users know the extension tested the page (rating + "Safe" + AI summary).

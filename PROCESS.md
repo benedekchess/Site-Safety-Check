@@ -47,6 +47,7 @@ Build and publish-ready-package a cross-browser Manifest V3 extension named **Si
 | Fix Groq model + fallback (0.3.3) | DONE | this commit | Groq deprecated llama-3.3-70b-versatile (404). Default model changed to openai/gpt-oss-20b (valid, free); added callAIApiWithModelFallback that retries with the provider default on 404 model-not-found and persists the corrected model (self-heals saved deprecated model); non-model errors not retried; 24 tests pass | 2026-12-23 |
 | Remove OpenAI provider (0.3.4) | DONE | this commit | Removed OpenAI from PROVIDERS, popup provider list, setup list, i18n, and tests (no free tier); removed api.openai.com from host_permissions; Groq + Google remain | 2026-12-23 |
 | Safe-site confirmation popup (0.3.5) | DONE | this commit | Content script now shows a confirmation modal on safe results (rating 1) so users know the site was tested; rating + Safe + summary + OK button/dismiss on Escape; warning modal unchanged for rating 2+; i18n safeTitle/safeBody/safeButton added; build verified, 24 tests pass | 2026-12-25 |
+| Colored popups + position setting (0.3.6) | DONE | this commit | Modals color-coded green/orange/red by rating; position setting (top-left/top-center/top-right) stored via GET_POSITION/SET_POSITION and applied to all in-page modals; i18n position strings; build verified, 24 tests pass | 2026-12-25 |
 
 ## Open issues
 - AI scanning accuracy depends on the provider and model; false positives/negatives possible.
