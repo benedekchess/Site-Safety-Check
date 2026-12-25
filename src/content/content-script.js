@@ -49,17 +49,15 @@
   function collectPageData() {
     var links = [];
     var anchors = document.querySelectorAll('a[href]');
-    var n = Math.min(anchors.length, 500);
+    var n = Math.min(anchors.length, 50);
     for (var i = 0; i < n; i++) {
       var a = anchors[i];
       var href = a.href;
       if (!href) continue;
       links.push({ text: (a.textContent || '').trim().slice(0, 200), url: href });
     }
-    var html = '';
-    try { html = document.documentElement.outerHTML.slice(0, 300000); } catch (e) {}
     var text = '';
-    try { text = (document.body ? document.body.innerText : '').slice(0, 100000); } catch (e) {}
+    try { text = (document.body ? document.body.innerText : '').slice(0, 4000); } catch (e) {}
     var title = '';
     try {
       var t = document.querySelector('title');
@@ -67,18 +65,22 @@
     } catch {}
     return {
       url: location.href, https: location.protocol === 'https:',
-      title: title, links: links, text: text, html: html,
+      title: title, links: links, text: text,
     };
   }
 
-  // The script starts before the page has any content, so wait for it to load before reading it.
-  // The cap keeps a page that never finishes loading from going unscanned.
+  // The script starts before the page has any content. Read it once it has fully loaded, but give
+  // slow images and ads at most 1.5s after the page itself is there.
   function whenLoaded() {
     return new Promise(function (resolve) {
       if (document.readyState === 'complete') { resolve(); return; }
-      var done = function () { clearTimeout(timer); resolve(); };
-      var timer = setTimeout(done, 8000);
+      var timer = null;
+      var done = function () { clearTimeout(timer); clearTimeout(cap); resolve(); };
+      var cap = setTimeout(done, 8000);
+      var parsed = function () { timer = setTimeout(done, 1500); };
       window.addEventListener('load', done, { once: true });
+      if (document.readyState === 'interactive') parsed();
+      else document.addEventListener('DOMContentLoaded', parsed, { once: true });
     });
   }
 
@@ -168,7 +170,7 @@
             showShield(css);
             whenLoaded().then(function () {
             var facts = collectPageData();
-            browser.runtime.sendMessage({ type: M.SCAN_PAGE_WITH_AI, url: location.href, pageFacts: { domFacts: { links: facts.links, text: facts.text }, html: facts.html } }).then(function (result) {
+            browser.runtime.sendMessage({ type: M.SCAN_PAGE_WITH_AI, url: location.href, pageFacts: { domFacts: { links: facts.links, text: facts.text }, title: facts.title } }).then(function (result) {
               removeShield();
               if (result && result.rating) showResultModal(result);
               if (modalHost) browser.runtime.sendMessage({ type: M.MARK_SHOWN, url: location.href });

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Site Safety Check",
   "description": "Warns you about suspicious websites using AI-powered safety scanning. Enter an API key from Groq or Google to enable scanning.",
-  "version": "0.4.8",
+  "version": "0.4.9",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

@@ -22,8 +22,6 @@ globalThis.ScamShield = globalThis.ScamShield || {};
     if (pageData.links && pageData.links.length) {
       lines.push('Links (sample): ' + pageData.links.slice(0, 10).map(function (l) { return l.text + ' -> ' + l.url; }).join('; '));
     }
-    lines.push('');
-    lines.push(C.AI_SYSTEM_PROMPT || 'Analyze this website for safety.');
     return lines.join('\n');
   }
 

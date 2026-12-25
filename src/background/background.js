@@ -113,14 +113,9 @@ globalThis.ScamShield = globalThis.ScamShield || {};
 
   async function buildScanResult(url, pageFacts) {
     const domFacts = pageFacts && pageFacts.domFacts ? pageFacts.domFacts : { links: [], text: '' };
-    const html = pageFacts && pageFacts.html ? pageFacts.html : '';
-    const text = domFacts.text || html;
+    const text = domFacts.text || '';
     const links = domFacts.links || [];
-    let title = '';
-    try {
-      const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-      if (m) title = m[1].replace(/<[^>]*>/g, '').trim();
-    } catch {}
+    const title = (pageFacts && pageFacts.title) || '';
     const https = /^https:/i.test(url);
     const pageData = { url, domain: NS.domain.getRegistrableDomain(url) || '', https, title, text: truncateText(text, 4000), links: links.slice(0, 50) };
     const aiResult = await scanOnce(url, pageData);

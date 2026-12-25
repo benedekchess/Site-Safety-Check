@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.9 — Faster scans
+
+- Slow images and ads no longer hold up the scan.
+- Smaller AI request, and low reasoning effort on the default Groq model.
+
 ## 0.4.8 — One popup design
 
 - Every popup is a centered, rounded card with an icon for the safety level.

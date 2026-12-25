@@ -22,6 +22,8 @@ const DEFAULT_POSITION = 'top-left';
         messages: messages,
         temperature: 0,
         max_tokens: 1000,
+        // gpt-oss thinks before answering; a short think is enough for this and much faster.
+        ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
       }),
       extractText: (json) => {
         try { return json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content || ''; } catch { return ''; }
@@ -61,7 +63,7 @@ Consider:
 Respond ONLY with a JSON object like:
 {"verdict":"safe|suspicious|dangerous","confidence":0-100,"reasons":["short reason 1","short reason 2"],"summary":"one sentence summary"}
 
-Be concise. Do not explain outside the JSON.`;
+Give at most 3 reasons. Be concise. Do not explain outside the JSON.`;
 
 
   const RATING_LABELS = {
