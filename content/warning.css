@@ -1,0 +1,80 @@
+.ss-shield,
+.ss-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: sans-serif;
+  color: #1a1a1a;
+}
+.ss-shield {
+  font-size: 16px;
+  padding: 24px;
+  background: #ffffffee;
+}
+.ss-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e0e0e0;
+  border-top-color: #1a73e8;
+  border-radius: 50%;
+  animation: ss-spin 0.8s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes ss-spin {
+  to { transform: rotate(360deg); }
+}
+.ss-modal {
+  font-size: 14px;
+}
+.ss-card {
+  max-width: 420px;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  background: #fff;
+  color: #1a1a1a;
+}
+.ss-card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+.ss-rating {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.ss-card ul {
+  margin: 8px 0;
+  padding-left: 18px;
+  text-align: left;
+}
+.ss-card p {
+  margin: 6px 0;
+}
+.ss-buttons {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.ss-buttons button {
+  border: 1px solid #ccc;
+  background: #fff;
+  color: #1a1a1a;
+  padding: 8px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.ss-buttons button#ss-skip {
+  background: #f5f5f5;
+}
+.ss-buttons button#ss-search {
+  background: #1a73e8;
+  color: #fff;
+  border-color: #1a73e8;
+}
